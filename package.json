@@ -1,7 +1,7 @@
 {
   "name": "coolpool",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@shopify/react-native-skia": "2.14.0",
