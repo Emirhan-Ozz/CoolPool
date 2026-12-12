@@ -42,13 +42,13 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Duraklat menüsü: devam et, maçı yeniden başlat, ana menü ve hızlı ayarlar (ses, titreşim, nişan yardımı); telefonun geri tuşu da menüyü açıyor, vuruş sürerken toplar duruyor
 - Nasıl oynanır ekranı: amaç, top grupları, kontroller, açılış, fauller ve maçın sonu; ana menüden ve duraklat menüsünden açılıyor
 - Görseller: uygulama ikonu, Android uyarlanabilir ve tek renkli ikonu, açılış ekranı ve favicon kendi yazdığımız betikle çiziliyor (`npm run images`); avatarlar ve rozetler ikon setiyle kalıyor
+- Belgeler: README (ekran görüntüleri, kurulum, mimari, veritabanı şeması), KAYNAKLAR.md (kütüphaneler, lisanslar, uyarlanan formüller), `docs/kod-anlatimi.md` (modül modül kod anlatımı ve olası sorular)
 
 ## Sıradakiler
 
 1. Görsel cilalama
-2. README, KAYNAKLAR.md, kod anlatım dosyası
-3. Galaxy S10 Plus üzerinde deneme; ikon ve açılış ekranı da burada kontrol edilecek
-4. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
+2. Galaxy S10 Plus üzerinde deneme; ikon ve açılış ekranı da burada kontrol edilecek
+3. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
 
 ## Karşılaşılan problemler ve çözümler
 
@@ -78,6 +78,8 @@ Sunumdaki "problemler ve çözümler" bölümü için.
 | Vuruş sürerken menü açılınca toplar arkada hareket etmeye devam ediyordu         | Simülasyon döngüsü duraklatılınca zaman birikmiyor, toplar menü kapanana kadar yerinde kalıyor                                                            |
 | Görseller için hazır bir çizim aracı ya da lisansı net bir kaynak yoktu          | İkon ve açılış görseli, şekillerin matematiksel tanımından piksel piksel çizen ve PNG olarak yazan bir betikle üretildi                                   |
 | Expo Go uygulamanın kendi ikonunu ve açılış ekranını göstermiyor                 | Bunlar telefona kurulan derlemede kontrol edilecek                                                                                                        |
+| Profildeki "En uzun galibiyet serisi" etiketi Türkçede sığmayıp kesiliyordu      | İstatistik kutularında etiketin iki satıra inmesine izin verildi                                                                                          |
+| Güç çubuğu Türkçede "0%" yazıyordu, uygulamanın geri kalanı "%0"                 | Güç yüzdesi de çeviri dosyasındaki yüzde biçimini kullanıyor                                                                                              |
 
 ## Çalıştırma
 
