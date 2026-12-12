@@ -1,4 +1,4 @@
-import { Canvas, matchFont } from '@shopify/react-native-skia';
+import { Canvas, Circle, matchFont } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
@@ -7,6 +7,7 @@ import { CUE_BALL, type Ball } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
 import type { ShotPrediction } from '@/physics/prediction';
 import type { Vec2 } from '@/physics/vector';
+import type { PlacementArea } from '@/rules/eightBall';
 import type { TableColors } from '@/theme/themes';
 
 import { AimGuide } from './AimGuide';
@@ -24,6 +25,7 @@ type PoolTableProps = {
   power: number;
   prediction: ShotPrediction | null;
   showPaths: boolean;
+  placement: PlacementArea | null;
 };
 
 export function PoolTable({
@@ -35,6 +37,7 @@ export function PoolTable({
   power,
   prediction,
   showPaths,
+  placement,
 }: PoolTableProps) {
   const radius = BALL_RADIUS * layout.scale;
   const font = useMemo(
@@ -51,7 +54,7 @@ export function PoolTable({
 
   return (
     <Canvas style={{ width: layout.width, height: layout.height }}>
-      <TableSurface layout={layout} colors={colors} />
+      <TableSurface layout={layout} colors={colors} highlightKitchen={placement === 'kitchen'} />
       {aim && cueBall && prediction && (
         <AimGuide
           layout={layout}
@@ -72,6 +75,16 @@ export function PoolTable({
           font={font}
         />
       ))}
+      {placement && cueBall && (
+        <Circle
+          cx={layout.toScreen(cueBall.position).x}
+          cy={layout.toScreen(cueBall.position).y}
+          r={radius * 1.7}
+          style="stroke"
+          strokeWidth={2}
+          color="rgba(255, 255, 255, 0.8)"
+        />
+      )}
       {aim && cueBall && (
         <CueStick layout={layout} cueBall={cueBall.position} aim={aim} power={power} />
       )}

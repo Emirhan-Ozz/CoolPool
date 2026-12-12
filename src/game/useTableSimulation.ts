@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { CUE_BALL, cloneBalls, type Ball } from '@/physics/ball';
-import { BALL_RADIUS, TIME_STEP } from '@/physics/constants';
+import { TIME_STEP } from '@/physics/constants';
 import { isTableAtRest, stepSimulation, type PhysicsEvent } from '@/physics/simulation';
 import { strikeCueBall, type Strike } from '@/physics/strike';
-import { HEAD_SPOT } from '@/physics/table';
-import { distance, vec, type Vec2 } from '@/physics/vector';
+import type { Vec2 } from '@/physics/vector';
 import type { BallFrame } from '@/render/BallSprite';
+import { findFreeSpot } from '@/rules/placement';
 
 import { createRack } from './rack';
 
@@ -16,20 +16,7 @@ const MAX_FRAME_SECONDS = 0.1;
 const toFrames = (balls: Ball[]): BallFrame[] =>
   balls.map(({ position, pocketed }) => ({ x: position.x, y: position.y, visible: !pocketed }));
 
-const findCueBall = (balls: Ball[]) => balls.find((ball) => ball.number === CUE_BALL)!;
-
-export function isSpotFree(balls: Ball[], spot: Vec2) {
-  return balls.every(
-    (ball) =>
-      ball.number === CUE_BALL || ball.pocketed || distance(ball.position, spot) >= 2 * BALL_RADIUS,
-  );
-}
-
-function freeSpotNearHead(balls: Ball[]) {
-  let spot = HEAD_SPOT;
-  while (!isSpotFree(balls, spot)) spot = vec(spot.x - BALL_RADIUS, spot.y);
-  return spot;
-}
+const findBall = (balls: Ball[], number: number) => balls.find((ball) => ball.number === number)!;
 
 export function useTableSimulation() {
   const [initialBalls] = useState(() => createRack());
@@ -44,14 +31,20 @@ export function useTableSimulation() {
     setBalls(cloneBalls(ballsRef.current));
   }, [frames]);
 
-  const placeCueBall = useCallback(
-    (spot: Vec2) => {
-      const cueBall = findCueBall(ballsRef.current);
-      cueBall.position = { ...spot };
-      cueBall.pocketed = false;
+  const placeBall = useCallback(
+    (number: number, spot: Vec2) => {
+      const ball = findBall(ballsRef.current, number);
+      ball.position = { ...spot };
+      ball.pocketed = false;
       publish();
     },
     [publish],
+  );
+
+  const respotBall = useCallback(
+    (number: number, start: Vec2, direction: Vec2) =>
+      placeBall(number, findFreeSpot(ballsRef.current, number, start, direction)),
+    [placeBall],
   );
 
   const shoot = useCallback(
@@ -79,16 +72,11 @@ export function useTableSimulation() {
         frameRequest.current = requestAnimationFrame(advance);
       };
 
-      strikeCueBall(findCueBall(current), strike);
+      strikeCueBall(findBall(current, CUE_BALL), strike);
       setIsMoving(true);
       frameRequest.current = requestAnimationFrame(advance);
     },
     [frames, publish],
-  );
-
-  const respawnCueBall = useCallback(
-    () => placeCueBall(freeSpotNearHead(ballsRef.current)),
-    [placeCueBall],
   );
 
   const rerack = useCallback(() => {
@@ -100,5 +88,5 @@ export function useTableSimulation() {
 
   useEffect(() => () => cancelAnimationFrame(frameRequest.current), []);
 
-  return { balls, frames, isMoving, shoot, placeCueBall, respawnCueBall, rerack };
+  return { balls, frames, isMoving, shoot, placeBall, respotBall, rerack };
 }

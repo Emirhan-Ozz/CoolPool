@@ -1,4 +1,13 @@
-import { BlurMask, Circle, Group, Line, Path, RoundedRect, Skia } from '@shopify/react-native-skia';
+import {
+  BlurMask,
+  Circle,
+  Group,
+  Line,
+  Path,
+  Rect,
+  RoundedRect,
+  Skia,
+} from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 
 import { BALL_RADIUS, TABLE_LENGTH, TABLE_WIDTH } from '@/physics/constants';
@@ -22,7 +31,9 @@ function useCushionPath(layout: TableLayout) {
   }, [layout]);
 }
 
-export function TableSurface({ layout, colors }: { layout: TableLayout; colors: TableColors }) {
+type TableSurfaceProps = { layout: TableLayout; colors: TableColors; highlightKitchen: boolean };
+
+export function TableSurface({ layout, colors, highlightKitchen }: TableSurfaceProps) {
   const cushionPath = useCushionPath(layout);
   const cloth = layout.toScreen(vec(0, 0));
   const railRadius = RAIL_SIZE * layout.scale * 0.6;
@@ -95,11 +106,20 @@ export function TableSurface({ layout, colors }: { layout: TableLayout; colors: 
         r={2}
         color={colors.cloth}
       />
+      {highlightKitchen && (
+        <Rect
+          x={cloth.x}
+          y={cloth.y}
+          width={headStringTop.x - cloth.x}
+          height={TABLE_WIDTH * layout.scale}
+          color="rgba(255, 255, 255, 0.07)"
+        />
+      )}
       <Line
         p1={headStringTop}
         p2={headStringBottom}
-        color="rgba(255, 255, 255, 0.12)"
-        strokeWidth={1}
+        color={highlightKitchen ? 'rgba(255, 255, 255, 0.5)' : 'rgba(255, 255, 255, 0.12)'}
+        strokeWidth={highlightKitchen ? 2 : 1}
       />
       <Path
         path={cushionPath}

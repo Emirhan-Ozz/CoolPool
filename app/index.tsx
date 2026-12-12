@@ -31,7 +31,7 @@ export default function MenuScreen() {
           <Button
             label={t('menu.newMatch')}
             icon="billiards"
-            onPress={() => router.push('/game')}
+            onPress={() => router.push('/match/new')}
           />
           <Button
             label={t('menu.players')}

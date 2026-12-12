@@ -1,85 +1,135 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
-import { Icon, type IconName } from '@/components/Icon';
+import { Button } from '@/components/Button';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { Icon } from '@/components/Icon';
+import { useRepositories } from '@/db/DatabaseProvider';
+import type { FinishedMatch } from '@/db/repositories/matchRepository';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
 import { useLandscape } from '@/game/useLandscape';
-import { useTableSimulation } from '@/game/useTableSimulation';
 import { useTranslation } from '@/i18n/useTranslation';
+import type { MatchPlayers } from '@/match/finishedMatch';
+import { MatchOverDialog } from '@/match/MatchOverDialog';
+import { matchStatus } from '@/match/matchMessages';
+import { PlayerPanel } from '@/match/PlayerPanel';
+import { useMatch } from '@/match/useMatch';
 import { CUE_BALL } from '@/physics/ball';
+import { BALL_RADIUS } from '@/physics/constants';
 import { predictShot } from '@/physics/prediction';
 import type { TipOffset } from '@/physics/strike';
-import { length, subtract, vec, type Vec2 } from '@/physics/vector';
+import { distance, length, subtract, vec, type Vec2 } from '@/physics/vector';
 import { PoolTable } from '@/render/PoolTable';
 import { createTableLayout } from '@/render/tableLayout';
+import { isOnEight, opponentOf } from '@/rules/eightBall';
+import { canPlaceBall, clampToArea } from '@/rules/placement';
 import { useSettings } from '@/settings/SettingsProvider';
 import { useTheme } from '@/theme/useTheme';
 
 const NO_SPIN: TipOffset = { side: 0, vertical: 0 };
+const GRAB_DISTANCE_PX = 36;
 
-function SideButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
+function BackButton({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={t('common.back')}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.sideButton,
+        styles.backButton,
         {
           backgroundColor: pressed ? theme.surfaceRaised : theme.surface,
           borderColor: theme.border,
         },
       ]}
     >
-      <Icon name={icon} color={theme.text} />
+      <Icon name="arrow-left" color={theme.text} />
     </Pressable>
   );
 }
 
-export default function GameScreen() {
-  useLandscape();
+function Match({ players }: { players: MatchPlayers }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { matches } = useRepositories();
   const { aimAssist } = useSettings().settings;
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [aim, setAim] = useState<Vec2>(vec(1, 0));
   const [power, setPower] = useState(0);
   const [tipOffset, setTipOffset] = useState(NO_SPIN);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [pendingLeave, setPendingLeave] = useState<{ repeat: () => void } | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const touchMode = useRef<'aim' | 'place'>('aim');
 
-  const { balls, frames, isMoving, shoot, respawnCueBall, rerack } = useTableSimulation();
+  const saveMatch = useCallback(
+    (match: FinishedMatch) => {
+      setSaveFailed(false);
+      matches.save(match).catch(() => setSaveFailed(true));
+    },
+    [matches],
+  );
+  const { balls, frames, isMoving, placeBall, state, outcome, shoot, rematch } = useMatch(
+    players,
+    saveMatch,
+  );
+
+  const names: [string, string] = [players[0].name, players[1].name];
+  const isOver = state.winner !== null;
   const layout = useMemo(() => createTableLayout(area.width, area.height), [area]);
+  const ballsOnTable = balls.filter((ball) => !ball.pocketed).map((ball) => ball.number);
   const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
-  const canAim = !isMoving && cueBall !== undefined;
+  const canAim = !isMoving && !isOver && cueBall !== undefined;
   const prediction = useMemo(() => (canAim ? predictShot(balls, aim) : null), [canAim, balls, aim]);
 
-  const aimAt = (event: GestureResponderEvent) => {
+  usePreventRemove(state.shots.length > 0 && !isOver && !leaving, ({ repeat }) =>
+    setPendingLeave({ repeat }),
+  );
+
+  useEffect(() => {
+    if (leaving) pendingLeave?.repeat();
+  }, [leaving, pendingLeave]);
+
+  const touchPoint = (event: GestureResponderEvent) =>
+    layout.toTable(vec(event.nativeEvent.locationX, event.nativeEvent.locationY));
+
+  const aimAt = (point: Vec2) => {
     if (!cueBall) return;
-    const point = layout.toTable(vec(event.nativeEvent.locationX, event.nativeEvent.locationY));
     const direction = subtract(point, cueBall.position);
     if (length(direction) > 0.01) setAim(direction);
   };
 
+  const moveCueBall = (point: Vec2) => {
+    if (!state.ballInHand) return;
+    const spot = clampToArea(point, state.ballInHand);
+    if (canPlaceBall(balls, CUE_BALL, spot, state.ballInHand)) placeBall(CUE_BALL, spot);
+  };
+
+  const startTouch = (event: GestureResponderEvent) => {
+    const point = touchPoint(event);
+    const grabDistance = Math.max(BALL_RADIUS * 2, GRAB_DISTANCE_PX / layout.scale);
+    const grabsCueBall =
+      state.ballInHand !== null && cueBall && distance(point, cueBall.position) < grabDistance;
+    touchMode.current = grabsCueBall ? 'place' : 'aim';
+    if (!grabsCueBall) aimAt(point);
+  };
+
+  const moveTouch = (event: GestureResponderEvent) => {
+    const point = touchPoint(event);
+    if (touchMode.current === 'place') moveCueBall(point);
+    else aimAt(point);
+  };
+
   const takeShot = () => {
-    shoot({ direction: aim, power, tipOffset }, (events) => {
-      if (events.some((event) => event.type === 'pocketed' && event.ball === CUE_BALL)) {
-        respawnCueBall();
-      }
-    });
+    shoot({ direction: aim, power, tipOffset });
     setPower(0);
     setTipOffset(NO_SPIN);
   };
@@ -91,9 +141,17 @@ export default function GameScreen() {
     >
       <StatusBar hidden />
       <View style={styles.sidePanel}>
-        <SideButton icon="arrow-left" label={t('common.back')} onPress={() => router.back()} />
-        <SpinPicker value={tipOffset} onChange={setTipOffset} />
-        <SideButton icon="restart" label={t('game.rerack')} onPress={rerack} />
+        <BackButton onPress={() => router.back()} />
+        {players.map((player, index) => (
+          <PlayerPanel
+            key={player.id}
+            player={player}
+            group={state.groups[index]}
+            ballsOnTable={ballsOnTable}
+            active={!isOver && state.turn === index}
+            onEight={isOnEight(state, index === 0 ? 0 : 1, ballsOnTable)}
+          />
+        ))}
       </View>
 
       <View style={styles.tableArea}>
@@ -107,8 +165,8 @@ export default function GameScreen() {
             <View
               accessibilityHint={t('game.aimHint')}
               onStartShouldSetResponder={() => canAim}
-              onResponderGrant={aimAt}
-              onResponderMove={aimAt}
+              onResponderGrant={startTouch}
+              onResponderMove={moveTouch}
             >
               <PoolTable
                 layout={layout}
@@ -119,40 +177,99 @@ export default function GameScreen() {
                 power={power}
                 prediction={prediction}
                 showPaths={aimAssist}
+                placement={canAim ? state.ballInHand : null}
               />
             </View>
           )}
         </View>
-        <AppText variant="caption" style={styles.hint}>
-          {t('game.aimHint')}
+        <AppText
+          variant="caption"
+          numberOfLines={1}
+          accessibilityLiveRegion="polite"
+          color={outcome?.foul ? theme.warning : theme.muted}
+          style={styles.status}
+        >
+          {matchStatus(state, outcome, names, t)}
         </AppText>
       </View>
 
-      <View style={styles.powerPanel}>
+      <View style={styles.controlPanel}>
+        <SpinPicker value={tipOffset} onChange={setTipOffset} />
         <PowerBar power={power} disabled={!canAim} onChange={setPower} onRelease={takeShot} />
       </View>
+
+      <MatchOverDialog
+        visible={isOver}
+        winnerName={state.winner === null ? '' : names[state.winner]}
+        loserName={state.winner === null ? '' : names[opponentOf(state.winner)]}
+        reason={state.winReason}
+        saveFailed={saveFailed}
+        onRematch={rematch}
+        onExit={() => router.back()}
+      />
+      <ConfirmDialog
+        visible={pendingLeave !== null}
+        title={t('game.leaveTitle')}
+        description={t('game.leaveDescription')}
+        confirmLabel={t('game.leave')}
+        onConfirm={() => setLeaving(true)}
+        onCancel={() => setPendingLeave(null)}
+      />
     </SafeAreaView>
   );
 }
 
+function PlayersMissing() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+
+  return (
+    <View style={[styles.missing, { backgroundColor: theme.background }]}>
+      <AppText>{t('game.playersMissing')}</AppText>
+      <Button label={t('common.back')} icon="arrow-left" onPress={() => router.back()} />
+    </View>
+  );
+}
+
+export default function GameScreen() {
+  useLandscape();
+  const { player1, player2 } = useLocalSearchParams<{ player1?: string; player2?: string }>();
+  const { players: repository } = useRepositories();
+  const [players, setPlayers] = useState<MatchPlayers | 'missing' | null>(null);
+
+  useEffect(() => {
+    const ids = [Number(player1), Number(player2)];
+    const validIds = ids.every(Number.isInteger) && ids[0] !== ids[1];
+    let active = true;
+
+    Promise.all(ids.map((id) => (validIds ? repository.getById(id) : null))).then(
+      ([first, second]) => {
+        if (active) setPlayers(first && second ? [first, second] : 'missing');
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [player1, player2, repository]);
+
+  if (players === 'missing') return <PlayersMissing />;
+  return players ? <Match players={players} /> : null;
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, flexDirection: 'row' },
-  sidePanel: {
-    width: 112,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 16,
-  },
-  sideButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+  sidePanel: { width: 156, paddingVertical: 12, paddingLeft: 12, gap: 10 },
+  backButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tableArea: { flex: 1, paddingTop: 8, paddingBottom: 18 },
   tableFrame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  hint: { textAlign: 'center', paddingVertical: 4 },
-  powerPanel: { width: 96 },
+  status: { textAlign: 'center', paddingVertical: 4, paddingHorizontal: 8 },
+  controlPanel: { width: 112, alignItems: 'center', paddingTop: 12, paddingBottom: 18, gap: 4 },
+  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
 });
