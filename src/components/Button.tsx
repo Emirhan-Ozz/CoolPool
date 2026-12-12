@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
+import { useFeedback } from '@/feedback/useFeedback';
 import { useTheme } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
@@ -15,6 +16,7 @@ type ButtonProps = {
 
 export function Button({ label, onPress, icon, variant = 'primary', disabled }: ButtonProps) {
   const theme = useTheme();
+  const { vibrate } = useFeedback();
   const colors = {
     primary: { background: theme.accent, border: theme.accent, content: theme.onAccent },
     secondary: { background: theme.surfaceRaised, border: theme.border, content: theme.text },
@@ -27,7 +29,10 @@ export function Button({ label, onPress, icon, variant = 'primary', disabled }: 
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        vibrate('tap');
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: colors.background, borderColor: colors.border },
