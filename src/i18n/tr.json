@@ -68,9 +68,6 @@
   "game.reason.eight_scratch": "{name} 8 numarayla birlikte faul yaptı",
   "game.rematch": "Rövanş",
   "game.menu": "Ana menü",
-  "game.leaveTitle": "Maçtan çıkılsın mı?",
-  "game.leaveDescription": "Bu maç kaydedilmeyecek.",
-  "game.leave": "Maçtan çık",
   "game.playersMissing": "Oyuncular bulunamadı.",
   "game.saveFailed": "Maç kaydedilemedi.",
   "summary.potted": "Sokulan top",
@@ -117,5 +114,11 @@
   "menu.history": "Maç geçmişi",
   "menu.leaderboard": "Liderlik",
   "players.open": "{name} profilini aç",
-  "common.percent": "%{value}"
+  "common.percent": "%{value}",
+  "pause.open": "Oyunu duraklat",
+  "pause.title": "Duraklatıldı",
+  "pause.resume": "Devam et",
+  "pause.restart": "Maçı yeniden başlat",
+  "pause.notSaved": "Yeniden başlatır ya da çıkarsan bu maç kaydedilmez.",
+  "pause.settings": "Hızlı ayarlar"
 }

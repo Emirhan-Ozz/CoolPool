@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { MatchHighlights } from '@/achievements/achievementRules';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Icon } from '@/components/Icon';
 import { useRepositories } from '@/db/DatabaseProvider';
 import type { MatchAchievement } from '@/db/repositories/achievementRepository';
@@ -18,6 +17,7 @@ import { useLandscape } from '@/game/useLandscape';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { MatchPlayers } from '@/match/finishedMatch';
 import { MatchOverDialog } from '@/match/MatchOverDialog';
+import { PauseMenu } from '@/match/PauseMenu';
 import { matchStatus } from '@/match/matchMessages';
 import { PlayerPanel } from '@/match/PlayerPanel';
 import { saveMatchResult } from '@/match/saveMatchResult';
@@ -37,24 +37,24 @@ import { useTheme } from '@/theme/useTheme';
 const NO_SPIN: TipOffset = { side: 0, vertical: 0 };
 const GRAB_DISTANCE_PX = 36;
 
-function BackButton({ onPress }: { onPress: () => void }) {
+function PauseButton({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('common.back')}
+      accessibilityLabel={t('pause.open')}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.backButton,
+        styles.pauseButton,
         {
           backgroundColor: pressed ? theme.surfaceRaised : theme.surface,
           borderColor: theme.border,
         },
       ]}
     >
-      <Icon name="arrow-left" color={theme.text} />
+      <Icon name="pause" color={theme.text} />
     </Pressable>
   );
 }
@@ -72,6 +72,7 @@ function Match({ players }: { players: MatchPlayers }) {
   const [unlocked, setUnlocked] = useState<MatchAchievement[]>([]);
   const [pendingLeave, setPendingLeave] = useState<{ repeat: () => void } | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [paused, setPaused] = useState(false);
   const touchMode = useRef<'aim' | 'place'>('aim');
 
   const saveMatch = useCallback(
@@ -85,10 +86,18 @@ function Match({ players }: { players: MatchPlayers }) {
     },
     [repositories],
   );
-  const { balls, frames, isMoving, placeBall, state, outcome, shoot, rematch } = useMatch(
-    players,
-    saveMatch,
-  );
+  const {
+    balls,
+    frames,
+    isMoving,
+    placeBall,
+    state,
+    outcome,
+    shoot,
+    rematch,
+    restart,
+    setPaused: setTablePaused,
+  } = useMatch(players, saveMatch);
 
   const names: [string, string] = [players[0].name, players[1].name];
 
@@ -97,6 +106,22 @@ function Match({ players }: { players: MatchPlayers }) {
     setSaveFailed(false);
     rematch();
   };
+
+  const openPause = () => {
+    setTablePaused(true);
+    setPaused(true);
+  };
+
+  const resume = () => {
+    setTablePaused(false);
+    setPaused(false);
+    setPendingLeave(null);
+  };
+
+  const restartMatch = () => {
+    resume();
+    restart();
+  };
   const isOver = state.winner !== null;
   const layout = useMemo(() => createTableLayout(area.width, area.height), [area]);
   const ballsOnTable = balls.filter((ball) => !ball.pocketed).map((ball) => ball.number);
@@ -104,12 +129,15 @@ function Match({ players }: { players: MatchPlayers }) {
   const canAim = !isMoving && !isOver && cueBall !== undefined;
   const prediction = useMemo(() => (canAim ? predictShot(balls, aim) : null), [canAim, balls, aim]);
 
-  usePreventRemove(state.shots.length > 0 && !isOver && !leaving, ({ repeat }) =>
-    setPendingLeave({ repeat }),
-  );
+  usePreventRemove(!isOver && !leaving, ({ repeat }) => {
+    setPendingLeave({ repeat });
+    openPause();
+  });
 
   useEffect(() => {
-    if (leaving) pendingLeave?.repeat();
+    if (!leaving) return;
+    if (pendingLeave) pendingLeave.repeat();
+    else router.back();
   }, [leaving, pendingLeave]);
 
   const touchPoint = (event: GestureResponderEvent) =>
@@ -155,7 +183,7 @@ function Match({ players }: { players: MatchPlayers }) {
     >
       <StatusBar hidden />
       <View style={styles.sidePanel}>
-        <BackButton onPress={() => router.back()} />
+        <PauseButton onPress={openPause} />
         {players.map((player, index) => (
           <PlayerPanel
             key={player.id}
@@ -220,13 +248,12 @@ function Match({ players }: { players: MatchPlayers }) {
         onRematch={startRematch}
         onExit={() => router.back()}
       />
-      <ConfirmDialog
-        visible={pendingLeave !== null}
-        title={t('game.leaveTitle')}
-        description={t('game.leaveDescription')}
-        confirmLabel={t('game.leave')}
-        onConfirm={() => setLeaving(true)}
-        onCancel={() => setPendingLeave(null)}
+      <PauseMenu
+        visible={paused && !isOver}
+        hasProgress={state.shots.length > 0}
+        onResume={resume}
+        onRestart={restartMatch}
+        onExit={() => setLeaving(true)}
       />
     </SafeAreaView>
   );
@@ -272,7 +299,7 @@ export default function GameScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, flexDirection: 'row' },
   sidePanel: { width: 156, paddingVertical: 12, paddingLeft: 12, gap: 10 },
-  backButton: {
+  pauseButton: {
     width: 48,
     height: 48,
     borderRadius: 24,

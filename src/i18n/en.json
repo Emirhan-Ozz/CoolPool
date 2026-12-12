@@ -68,9 +68,6 @@
   "game.reason.eight_scratch": "{name} fouled while potting the 8 ball",
   "game.rematch": "Rematch",
   "game.menu": "Main menu",
-  "game.leaveTitle": "Leave the match?",
-  "game.leaveDescription": "This match will not be saved.",
-  "game.leave": "Leave match",
   "game.playersMissing": "The players could not be found.",
   "game.saveFailed": "The match could not be saved.",
   "summary.potted": "Balls potted",
@@ -117,5 +114,11 @@
   "menu.history": "Match history",
   "menu.leaderboard": "Leaderboard",
   "players.open": "Open profile of {name}",
-  "common.percent": "{value}%"
+  "common.percent": "{value}%",
+  "pause.open": "Pause game",
+  "pause.title": "Paused",
+  "pause.resume": "Resume",
+  "pause.restart": "Restart match",
+  "pause.notSaved": "Restarting or leaving will not save this match.",
+  "pause.settings": "Quick settings"
 }
