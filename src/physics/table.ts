@@ -1,5 +1,5 @@
-import { TABLE_LENGTH, TABLE_WIDTH } from './constants';
-import { vec, type Vec2 } from './vector';
+import { BALL_RADIUS, TABLE_LENGTH, TABLE_WIDTH } from './constants';
+import { closestPointOnSegment, distance, vec, type Vec2 } from './vector';
 
 export type Cushion = { start: Vec2; end: Vec2 };
 export type Pocket = { id: number; position: Vec2; radius: number };
@@ -63,3 +63,15 @@ export const POCKETS: Pocket[] = [
 export const HEAD_STRING_X = TABLE_LENGTH / 4;
 export const HEAD_SPOT = vec(HEAD_STRING_X, TABLE_WIDTH / 2);
 export const FOOT_SPOT = vec((TABLE_LENGTH * 3) / 4, TABLE_WIDTH / 2);
+
+export const isBlockedByTable = (point: Vec2) =>
+  CUSHIONS.some(
+    ({ start, end }) => distance(point, closestPointOnSegment(point, start, end)) < BALL_RADIUS,
+  ) || POCKETS.some((pocket) => distance(point, pocket.position) < pocket.radius);
+
+export const isOnPlayingSurface = (point: Vec2) =>
+  point.x >= BALL_RADIUS &&
+  point.y >= BALL_RADIUS &&
+  point.x <= TABLE_LENGTH - BALL_RADIUS &&
+  point.y <= TABLE_WIDTH - BALL_RADIUS &&
+  !isBlockedByTable(point);

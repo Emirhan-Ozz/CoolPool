@@ -1,16 +1,7 @@
 import { CUE_BALL, type Ball } from './ball';
 import { BALL_RADIUS } from './constants';
-import { CUSHIONS, POCKETS } from './table';
-import {
-  add,
-  closestPointOnSegment,
-  distance,
-  dot,
-  normalize,
-  scale,
-  subtract,
-  type Vec2,
-} from './vector';
+import { isBlockedByTable } from './table';
+import { add, dot, normalize, scale, subtract, type Vec2 } from './vector';
 
 export type ShotPrediction = {
   ghost: Vec2;
@@ -31,17 +22,12 @@ function distanceToBall(start: Vec2, direction: Vec2, center: Vec2) {
   return travel >= 0 ? travel : null;
 }
 
-const isBlocked = (point: Vec2) =>
-  CUSHIONS.some(
-    ({ start, end }) => distance(point, closestPointOnSegment(point, start, end)) < BALL_RADIUS,
-  ) || POCKETS.some((pocket) => distance(point, pocket.position) < pocket.radius);
-
 function distanceToTableEdge(start: Vec2, direction: Vec2, limit: number) {
   const pointAt = (travel: number) => add(start, scale(direction, travel));
   let free = 0;
   let blocked = MARCH_STEP;
 
-  while (blocked < limit && !isBlocked(pointAt(blocked))) {
+  while (blocked < limit && !isBlockedByTable(pointAt(blocked))) {
     free = blocked;
     blocked += MARCH_STEP;
   }
@@ -49,7 +35,7 @@ function distanceToTableEdge(start: Vec2, direction: Vec2, limit: number) {
 
   for (let i = 0; i < REFINE_STEPS; i++) {
     const middle = (free + blocked) / 2;
-    if (isBlocked(pointAt(middle))) blocked = middle;
+    if (isBlockedByTable(pointAt(middle))) blocked = middle;
     else free = middle;
   }
   return free;
