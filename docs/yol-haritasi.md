@@ -43,12 +43,12 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Nasıl oynanır ekranı: amaç, top grupları, kontroller, açılış, fauller ve maçın sonu; ana menüden ve duraklat menüsünden açılıyor
 - Görseller: uygulama ikonu, Android uyarlanabilir ve tek renkli ikonu, açılış ekranı ve favicon kendi yazdığımız betikle çiziliyor (`npm run images`); avatarlar ve rozetler ikon setiyle kalıyor
 - Belgeler: README (ekran görüntüleri, kurulum, mimari, veritabanı şeması), KAYNAKLAR.md (kütüphaneler, lisanslar, uyarlanan formüller), `docs/kod-anlatimi.md` (modül modül kod anlatımı ve olası sorular)
+- Görsel cilalama: dört tema emülatörde gözden geçirildi; Neon temada toplara ışıma, tüm temalarda topun cebe düşerken küçülüp kaybolması eklendi
 
 ## Sıradakiler
 
-1. Görsel cilalama
-2. Galaxy S10 Plus üzerinde deneme; ikon ve açılış ekranı da burada kontrol edilecek
-3. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
+1. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
+2. Galaxy S10 Plus üzerinde deneme (en sona bırakıldı); ikon ve açılış ekranı da burada kontrol edilecek
 
 ## Karşılaşılan problemler ve çözümler
 
