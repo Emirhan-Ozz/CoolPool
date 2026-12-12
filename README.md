@@ -1,0 +1,268 @@
+# CoolPool
+
+Aynı telefonda iki kişinin sırayla oynadığı bir 8 top bilardo oyunu. Fizik motoru, kural motoru ve tüm görsel çizimler hazır bir oyun motoru kullanılmadan TypeScript ile yazıldı. Oyuncular, maçlar, istatistikler, başarımlar ve ayarlar telefondaki SQLite veritabanında saklanıyor; internet bağlantısı gerekmiyor.
+
+MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (20252425222)
+
+<p align="center">
+  <img src="docs/screenshots/oyun.png" alt="Oyun ekranı: masa, nişan çizgisi, falso seçici ve güç çubuğu" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ana-menu.png" alt="Ana menü" width="24%">
+  <img src="docs/screenshots/mac-detayi.png" alt="Maç detayı" width="24%">
+  <img src="docs/screenshots/oyuncu-profili.png" alt="Oyuncu profili" width="24%">
+  <img src="docs/screenshots/liderlik.png" alt="Liderlik tablosu" width="24%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/duraklat.png" alt="Duraklat menüsü" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/nasil-oynanir.png" alt="Nasıl oynanır ekranı" width="24%">
+  <img src="docs/screenshots/ayarlar.png" alt="Ayarlar ekranı" width="24%">
+</p>
+
+## Özellikler
+
+- **Gerçekçi fizik:** kayma ve yuvarlanma sürtünmesi, üst, alt ve yan falso, top-top ve bant çarpışmaları, cepler. Fizik sabit zaman adımıyla ilerlediği için aynı vuruş her cihazda aynı sonucu veriyor.
+- **8 top kuralları:** açık masa, grup atama, 4 faul türü (beyaz cebe, temas yok, yanlış top, bant yok), top elde, 8 numarayla kazanma ve kaybetme. Kurallar WPA kurallarını temel alıyor.
+- **Nişan yardımı:** hayalet top ile hedef topun ve beyaz topun gideceği yön.
+- **Oyuncu yönetimi:** avatar ve renk seçerek oyuncu ekleme, düzenleme, silme.
+- **Maç kaydı:** her maçın sonucu, süresi, iki oyuncunun istatistikleri ve tüm vuruşlar veritabanına yazılıyor.
+- **Maç geçmişi ve detayı:** istatistik tablosu, açılan başarımlar, vuruş zaman çizelgesi.
+- **Liderlik tablosu ve oyuncu profili:** galibiyet oranı, sokulan top, faul ortalaması, en uzun seri, galibiyet serileri. Hepsi SQL toplama sorgularıyla hesaplanıyor.
+- **8 başarım:** ilk galibiyet, açılışta top sokma, faulsüz maç, 3 maçlık galibiyet serisi, masayı tek seferde temizleme, 10 maç, banttan 8, geri çekmeyle sokuş.
+- **Duraklat menüsü:** devam et, yeniden başlat, ana menü, hızlı ayarlar. Telefonun geri tuşu da menüyü açıyor; vuruş sürerken toplar duruyor.
+- **Ses ve titreşim:** top, bant ve cep sesleri fizik olaylarından çalıyor, çarpmanın şiddeti sese yansıyor.
+- **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor.
+- **2 dil** (Türkçe, İngilizce): ilk açılışta telefonun dili seçiliyor.
+
+## Kullanılan teknolojiler
+
+| Alan                         | Teknoloji                                               |
+| ---------------------------- | ------------------------------------------------------- |
+| Uygulama çatısı              | Expo SDK 58, React Native 0.88, React 19                |
+| Dil                          | TypeScript 6                                            |
+| Ekranlar arası geçiş         | expo-router (dosya tabanlı yönlendirme)                 |
+| Masa ve top çizimi           | @shopify/react-native-skia                              |
+| Topların her karede hareketi | react-native-reanimated (shared value)                  |
+| Veritabanı                   | expo-sqlite (lokal SQLite)                              |
+| Ses ve titreşim              | expo-audio, expo-haptics                                |
+| Ekran yönü                   | expo-screen-orientation (oyun yatay, menüler dikey)     |
+| Cihaz dili                   | expo-localization                                       |
+| İkonlar                      | @expo/vector-icons (Material Community Icons)           |
+| Test                         | Jest (jest-expo), Node'un yerleşik `node:sqlite` modülü |
+| Kod kalitesi                 | ESLint (eslint-config-expo), Prettier                   |
+
+Tüm kütüphaneler, sürümleri, lisansları ve kullanılan dış bilgiler [KAYNAKLAR.md](KAYNAKLAR.md) dosyasında.
+
+## Kurulum ve çalıştırma
+
+Gerekenler: [Node.js](https://nodejs.org) 22.13 veya üstü, Git, telefonda **Expo Go** (SDK 58) ya da Android emülatörü.
+
+```powershell
+git clone https://github.com/Emirhan-Ozz/CoolPool.git
+cd CoolPool
+npm install
+npx expo start
+```
+
+Terminalde çıkan QR kodu telefondaki Expo Go ile okut. Telefon ve bilgisayar aynı Wi-Fi ağında olmalı.
+
+**Android emülatöründe:** emülatör açıkken ayrı bir terminalde aşağıdaki komutu çalıştır, sonra Expo'yu `--localhost` ile başlatıp terminalde `a` tuşuna bas.
+
+```powershell
+adb reverse tcp:8081 tcp:8081
+```
+
+```powershell
+npx expo start --localhost
+```
+
+**Diğer komutlar:**
+
+| Komut               | Ne yapar                                                            |
+| ------------------- | ------------------------------------------------------------------- |
+| `npm test`          | 84 birim testini çalıştırır                                         |
+| `npm run typecheck` | TypeScript tip kontrolü                                             |
+| `npm run lint`      | ESLint                                                              |
+| `npm run format`    | Prettier ile biçimlendirme                                          |
+| `npm run sounds`    | Ses efektlerini `assets/sounds/` içine yeniden üretir               |
+| `npm run images`    | Uygulama ikonunu ve açılış görselini `assets/` içine yeniden üretir |
+
+## Klasör yapısı
+
+```
+CoolPool/
+├── app/                    Ekranlar (expo-router: her dosya bir ekran)
+│   ├── index.tsx           Ana menü
+│   ├── game.tsx            Oyun ekranı (yatay)
+│   ├── match/new.tsx       Oyuncu seçimi
+│   ├── players/            Oyuncu listesi, ekleme, düzenleme
+│   ├── profile/[id].tsx    Oyuncu profili
+│   ├── history/            Maç geçmişi ve maç detayı
+│   ├── leaderboard.tsx     Liderlik tablosu
+│   ├── how-to-play.tsx     Nasıl oynanır
+│   └── settings.tsx        Ayarlar
+├── src/
+│   ├── physics/            Fizik motoru (saf TypeScript, React'ten bağımsız)
+│   ├── rules/              8 top kural motoru ve beyaz top yerleştirme
+│   ├── game/               Raf dizilimi, simülasyon döngüsü, güç çubuğu, falso seçici
+│   ├── match/              Maç akışı, maç sonu, duraklat menüsü, maç kaydı
+│   ├── render/             Skia bileşenleri: masa, toplar, isteka, nişan çizgisi
+│   ├── db/                 Bağlantı, migration, seed, repository katmanı
+│   ├── achievements/       Başarım kuralları ve rozet bileşeni
+│   ├── feedback/           Ses ve titreşim
+│   ├── settings/           Ayarların okunması, saklanması ve ayar bileşenleri
+│   ├── players/            Oyuncu formu, avatar ve renk seçenekleri
+│   ├── theme/              4 tema
+│   ├── i18n/               tr.json, en.json ve çeviri fonksiyonu
+│   ├── format/             Tarih, süre biçimlendirme
+│   └── components/         Ortak arayüz bileşenleri (Button, Card, Screen...)
+├── scripts/                Ses ve görsel üreten betikler
+├── assets/                 İkon, açılış görseli, sesler
+└── docs/                   Kod anlatımı, yol haritası, ekran görüntüleri
+```
+
+Her modülün ne yaptığı ve nasıl çalıştığı [docs/kod-anlatimi.md](docs/kod-anlatimi.md) dosyasında anlatılıyor. Kodun içinde yorum satırı yok; açıklamalar bu dosyada.
+
+## Mimari
+
+Kod katmanlara ayrıldı. Alttaki katmanlar üsttekileri bilmiyor:
+
+```mermaid
+flowchart TD
+    A["app/ ekranlar"] --> M["match/ maç akışı"]
+    A --> D["db/ repository katmanı"]
+    M --> G["game/ simülasyon döngüsü"]
+    M --> R["rules/ kural motoru"]
+    M --> F["feedback/ ses ve titreşim"]
+    G --> P["physics/ fizik motoru"]
+    R --> P
+    A --> V["render/ Skia çizimi"]
+    D --> S[("SQLite")]
+```
+
+- **`physics/` ve `rules/`** saf fonksiyonlardan oluşuyor; React, ekran ya da veritabanı bilmiyorlar. Bu yüzden telefon olmadan Jest ile test edilebiliyorlar.
+- **Bir vuruşun yolculuğu:**
+  1. Oyuncu güç çubuğunu bırakınca `useMatch` vuruşu `useTableSimulation`a veriyor.
+  2. Simülasyon döngüsü her ekran karesinde fiziği 1/120 saniyelik adımlarla ilerletiyor. Çarpışma ve cep olaylarını topluyor, top konumlarını Reanimated üzerinden Skia'ya aktarıyor.
+  3. Toplar durunca olay listesi kural motoruna (`judgeShot`) gidiyor; kural motoru faulü, sırayı, grupları ve kazananı belirliyor.
+  4. Maç bitince sonuç tek bir transaction içinde veritabanına yazılıyor, ardından başarımlar kontrol ediliyor.
+- **Ekranlar SQL görmüyor.** Tüm sorgular `src/db/repositories/` içindeki repository'lerde: `players`, `matches`, `stats`, `achievements`, `settings`.
+
+## Veritabanı şeması
+
+Lokal SQLite (`coolpool.db`), 7 tablo. Şema `src/db/migrations.ts` içinde, sürümü `PRAGMA user_version` ile tutuluyor. Yabancı anahtarlar açık (`PRAGMA foreign_keys = ON`), sık sorgulanan sütunlarda index var.
+
+```mermaid
+erDiagram
+    players ||--o{ matches : "oynar"
+    players ||--o{ match_player_stats : "sahip"
+    matches ||--|{ match_player_stats : "içerir"
+    matches ||--o{ shots : "içerir"
+    players ||--o{ player_achievements : "kazanır"
+    achievements ||--o{ player_achievements : "açılır"
+    matches |o--o{ player_achievements : "açıldığı maç"
+
+    players {
+        INTEGER id PK
+        TEXT name "aktif oyuncular arasında benzersiz"
+        TEXT avatar_key
+        TEXT color
+        INTEGER created_at
+        INTEGER deleted_at "yumuşak silme"
+    }
+    matches {
+        INTEGER id PK
+        INTEGER player1_id FK
+        INTEGER player2_id FK
+        INTEGER winner_id FK
+        TEXT win_reason "eight_potted, eight_early, eight_scratch"
+        INTEGER started_at
+        INTEGER ended_at
+        INTEGER duration_sec
+    }
+    match_player_stats {
+        INTEGER match_id PK, FK
+        INTEGER player_id PK, FK
+        TEXT ball_group "solid, stripe"
+        INTEGER balls_potted
+        INTEGER fouls
+        INTEGER shots
+        INTEGER break_pots
+        INTEGER longest_run
+    }
+    shots {
+        INTEGER match_id PK, FK
+        INTEGER shot_no PK
+        INTEGER player_id FK
+        INTEGER potted_count
+        TEXT foul_type
+    }
+    achievements {
+        INTEGER id PK
+        TEXT key "benzersiz"
+        TEXT title_tr
+        TEXT title_en
+        TEXT desc_tr
+        TEXT desc_en
+        TEXT icon_key
+        INTEGER sort_order
+    }
+    player_achievements {
+        INTEGER player_id PK, FK
+        INTEGER achievement_id PK, FK
+        INTEGER match_id FK
+        INTEGER unlocked_at
+    }
+    settings {
+        TEXT key PK
+        TEXT value
+    }
+```
+
+| Tablo                 | Ne saklıyor                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `players`             | Oyuncular. Silinen oyuncu `deleted_at` ile işaretleniyor, böylece eski maçları geçmişte kalıyor.         |
+| `matches`             | Her maçın oyuncuları, kazananı, kazanma nedeni ve süresi.                                                |
+| `match_player_stats`  | Bir maçta her oyuncunun grubu, sokduğu top, faul, vuruş, açılışta sokulan top ve en uzun serisi.         |
+| `shots`               | Maçtaki her vuruş: kim vurdu, kaç top girdi, faul türü. Maç detayındaki zaman çizelgesi buradan geliyor. |
+| `achievements`        | 8 başarımın iki dildeki adı ve açıklaması (uygulama açılışında seed ediliyor).                           |
+| `player_achievements` | Hangi oyuncunun hangi başarımı, hangi maçta, ne zaman açtığı.                                            |
+| `settings`            | Tema, dil, ses, titreşim, nişan yardımı.                                                                 |
+
+Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile; galibiyet serileri ise pencere fonksiyonlarıyla (`ROW_NUMBER() OVER`) tek sorguda hesaplanıyor (`src/db/repositories/statsRepository.ts`).
+
+## Testler
+
+13 test dosyasında 84 test var:
+
+- **Fizik:** durma, takip ve geri çekme, 90 derece ayrılma, enerjinin artmaması, bant, cep, aynı vuruşun aynı sonucu vermesi, nişan tahmini.
+- **Kurallar:** açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, beyaz top yerleştirme.
+- **Veritabanı:** repository'ler, liderlik sorgusu, galibiyet serisi, transaction'ın hata durumunda geri alınması. Bu testler gerçek SQLite üzerinde, Node'un `node:sqlite` modülüyle çalışıyor.
+- **Diğer:** başarım kuralları, maç kaydı, ses seçimi, ayarlar, çeviri ve biçimlendirme.
+
+```powershell
+npm test
+```
+
+## Kaynaklar
+
+Kullanılan tüm kütüphaneler, lisansları ve dış kaynaklar [KAYNAKLAR.md](KAYNAKLAR.md) dosyasında. Kısaca:
+
+- Tüm kütüphaneler açık kaynak (MIT; TypeScript Apache-2.0).
+- **Sesler ve görseller dışarıdan alınmadı:**
+  - 6 ses efekti `scripts/generate-sounds.mjs` ile kodda sentezlendi.
+  - Uygulama ikonu ve açılış görseli `scripts/generate-images.mjs` ile çizildi.
+  - Masa, toplar ve isteka uygulama içinde Skia ile çiziliyor.
+- **İkonlar:** Material Community Icons (Apache-2.0).
+- **8 top kuralları:** World Pool-Billiard Association (WPA) kurallarını temel alıyor.
+- **Fizik:** top ve masa ölçüleri WPA ekipman standartlarından; sürtünme ve esneklik katsayıları Dr. Dave Alciatore'un bilardo fiziği kaynaklarından.
+
+## Belgeler
+
+- [docs/kod-anlatimi.md](docs/kod-anlatimi.md): modül modül kod anlatımı
+- [docs/yol-haritasi.md](docs/yol-haritasi.md): kararlar, yapılanlar, karşılaşılan problemler ve çözümleri
