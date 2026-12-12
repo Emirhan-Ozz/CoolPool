@@ -1,0 +1,125 @@
+# Kaynaklar
+
+CoolPool'da kullanılan tüm üçüncü taraf kütüphaneler, dış bilgi kaynakları ve uyarlanan formüller.
+
+## Kütüphaneler
+
+Sürümler `package.json` ve `package-lock.json` dosyalarındaki sürümlerdir. Hepsi açık kaynak.
+
+### Uygulamada kullanılanlar
+
+| Kütüphane                                                                                      | Sürüm   | Lisans | Ne için kullanıldı                                                          |
+| ---------------------------------------------------------------------------------------------- | ------- | ------ | --------------------------------------------------------------------------- |
+| [expo](https://github.com/expo/expo)                                                           | 58.1.2  | MIT    | Uygulama çatısı, geliştirme sunucusu, Expo Go ile çalıştırma                |
+| [react](https://github.com/facebook/react)                                                     | 19.3.0  | MIT    | Arayüz bileşenleri                                                          |
+| [react-native](https://github.com/facebook/react-native)                                       | 0.88.2  | MIT    | Android ve iOS için yerel arayüz                                            |
+| [expo-router](https://docs.expo.dev/router/introduction/)                                      | 58.0.35 | MIT    | Dosya tabanlı ekran geçişleri, geri tuşunu yakalama (`usePreventRemove`)    |
+| [@shopify/react-native-skia](https://github.com/Shopify/react-native-skia)                     | 2.14.0  | MIT    | Masa, toplar, isteka ve nişan çizgisinin çizimi                             |
+| [react-native-reanimated](https://github.com/software-mansion/react-native-reanimated)         | 4.7.1   | MIT    | Top konumlarının her karede React'i yeniden çizdirmeden Skia'ya aktarılması |
+| [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/)                               | 58.0.18 | MIT    | Lokal SQLite veritabanı                                                     |
+| [expo-audio](https://docs.expo.dev/versions/latest/sdk/audio/)                                 | 58.0.12 | MIT    | Ses efektlerinin çalınması                                                  |
+| [expo-haptics](https://docs.expo.dev/versions/latest/sdk/haptics/)                             | 58.0.8  | MIT    | Titreşim                                                                    |
+| [expo-screen-orientation](https://docs.expo.dev/versions/latest/sdk/screen-orientation/)       | 58.0.4  | MIT    | Oyun ekranını yataya, menüleri dikeye kilitleme                             |
+| [expo-localization](https://docs.expo.dev/versions/latest/sdk/localization/)                   | 58.0.5  | MIT    | İlk açılışta telefonun dilini okuma                                         |
+| [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/)             | 58.0.4  | MIT    | Ekran arka planlarındaki gradyan                                            |
+| [expo-splash-screen](https://docs.expo.dev/versions/latest/sdk/splash-screen/)                 | 58.0.15 | MIT    | Açılış ekranı                                                               |
+| [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/)                       | 58.0.6  | MIT    | Durum çubuğu rengi, oyunda gizleme                                          |
+| [react-native-safe-area-context](https://github.com/AppAndFlow/react-native-safe-area-context) | 5.11.1  | MIT    | Çentik ve sistem çubuklarından korunan alanlar                              |
+| [@expo/vector-icons](https://github.com/expo/vector-icons)                                     | 15.1.1  | MIT    | İkon bileşeni (Material Community Icons yazı tipi)                          |
+
+### Diğer kütüphanelerin ihtiyaç duyduğu bağımlılıklar
+
+Bunları kod doğrudan çağırmıyor. Expo proje şablonuyla geldiler ya da expo-router ve Reanimated bunlara ihtiyaç duyuyor.
+
+| Kütüphane                                                                                        | Sürüm   | Lisans | Neden var                                     |
+| ------------------------------------------------------------------------------------------------ | ------- | ------ | --------------------------------------------- |
+| [react-native-screens](https://github.com/software-mansion/react-native-screens)                 | 4.31.0  | MIT    | expo-router'ın ekran yığını                   |
+| [react-native-gesture-handler](https://github.com/software-mansion/react-native-gesture-handler) | 3.3.0   | MIT    | expo-router'ın geri kaydırma hareketleri      |
+| [react-native-worklets](https://github.com/software-mansion/react-native-reanimated)             | 0.13.0  | MIT    | Reanimated 4'ün çalışma zamanı                |
+| [expo-constants](https://docs.expo.dev/versions/latest/sdk/constants/)                           | 58.0.16 | MIT    | expo-router                                   |
+| [expo-linking](https://docs.expo.dev/versions/latest/sdk/linking/)                               | 58.0.17 | MIT    | expo-router'ın bağlantı yönetimi              |
+| [expo-font](https://docs.expo.dev/versions/latest/sdk/font/)                                     | 58.0.12 | MIT    | @expo/vector-icons yazı tiplerinin yüklenmesi |
+| [expo-image](https://docs.expo.dev/versions/latest/sdk/image/)                                   | 58.0.19 | MIT    | Expo şablonu                                  |
+
+### Geliştirme araçları
+
+| Kütüphane                                                                                | Sürüm   | Lisans     | Ne için kullanıldı                                         |
+| ---------------------------------------------------------------------------------------- | ------- | ---------- | ---------------------------------------------------------- |
+| [typescript](https://github.com/microsoft/TypeScript)                                    | 6.0.3   | Apache-2.0 | Tip kontrolü                                               |
+| [jest](https://github.com/jestjs/jest)                                                   | 30.5.2  | MIT        | Birim testleri                                             |
+| [jest-expo](https://github.com/expo/expo/tree/main/packages/jest-expo)                   | 58.0.16 | MIT        | Jest'in Expo ayarları                                      |
+| [eslint](https://github.com/eslint/eslint)                                               | 9.39.5  | MIT        | Kod denetimi                                               |
+| [eslint-config-expo](https://github.com/expo/expo/tree/main/packages/eslint-config-expo) | 58.0.4  | MIT        | Expo'nun ESLint kuralları (React Compiler kuralları dahil) |
+| [prettier](https://github.com/prettier/prettier)                                         | 3.10.2  | MIT        | Kod biçimlendirme                                          |
+| [eslint-config-prettier](https://github.com/prettier/eslint-config-prettier)             | 10.2.0  | MIT        | ESLint ile Prettier'ın çakışmaması                         |
+| [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped)                       | 19.3.3  | MIT        | React tip tanımları                                        |
+| [@types/jest](https://github.com/DefinitelyTyped/DefinitelyTyped)                        | 30.0.0  | MIT        | Jest tip tanımları                                         |
+
+Veritabanı testleri, Node.js'in yerleşik [`node:sqlite`](https://nodejs.org/api/sqlite.html) modülüyle gerçek SQLite üzerinde çalışıyor. Ek bir paket kullanılmadı.
+
+## İkonlar ve yazı tipleri
+
+- **İkonlar:** [Material Design Icons](https://pictogrammers.com/library/mdi/), Pictogrammers topluluğu. Lisansı [Apache-2.0](https://github.com/Templarian/MaterialDesign/blob/master/LICENSE). @expo/vector-icons içindeki `MaterialCommunityIcons` yazı tipiyle kullanıldı.
+- **Yazı tipi:** Ayrı bir yazı tipi kullanılmadı. Arayüzde ve toplardaki numaralarda telefonun sistem yazı tipi (Android'de Roboto) var.
+
+## Görseller ve sesler
+
+Projede dışarıdan alınmış görsel ya da ses dosyası yok.
+
+| Varlık                                                                            | Nasıl üretildi                                                                                                                           |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Masa, toplar, isteka, nişan çizgisi                                               | Uygulama içinde Skia ile koddan çiziliyor (`src/render/`)                                                                                |
+| Uygulama ikonu, Android uyarlanabilir ve tek renkli ikon, açılış görseli, favicon | `scripts/generate-images.mjs` betiği şekilleri matematiksel tanımlarından piksel piksel çiziyor ve PNG olarak yazıyor (`npm run images`) |
+| 6 ses efekti (vuruş, top, bant, cep, faul, galibiyet)                             | `scripts/generate-sounds.mjs` betiği sinüs dalgaları ve gürültüyle sentezleyip WAV olarak yazıyor (`npm run sounds`)                     |
+| Avatarlar, başarım rozetleri                                                      | Material Design Icons ikonları, oyuncunun seçtiği renkle                                                                                 |
+
+## Tasarım
+
+- **Temalar:** Neon, Aqua, Ruby ve Chill temalarının renkleri, yazarın kendi önceki projesi [WordNerd](https://github.com/Emirhan-Ozz/WordNerd) içindeki `assets/css/style.css` dosyasından alındı. Masa renkleri bu paletlerden türetildi.
+
+## Oyun kuralları
+
+- **8 top kuralları:** World Pool-Billiard Association, _World Standardized Rules: 8-Ball_. [wpapool.com](https://wpapool.com). Uygulamada şu sadeleştirmeler var: cep söylenmiyor; grup, kurallı olarak sokulan ilk topa göre belirleniyor; açılışta giren 8 yerine konuyor.
+- **Genel bilgi:** [Eight-ball](https://en.wikipedia.org/wiki/Eight-ball), Wikipedia.
+
+## Fizik
+
+- **Top ve masa ölçüleri:**
+  - Top çapı 57,15 mm (2¼ inç): [Billiard ball](https://en.wikipedia.org/wiki/Billiard_ball), Wikipedia; WPA ekipman standartları.
+  - 9 ft masanın oyun alanı 2,54 × 1,27 m (100 × 50 inç): [Billiard table](https://en.wikipedia.org/wiki/Billiard_table), Wikipedia.
+- **Sürtünme ve esneklik katsayıları:** Dr. Dave Alciatore, Colorado State University, [Pool and Billiards Physics Resources](https://billiards.colostate.edu/).
+  - Top ile çuha arasındaki kayma sürtünmesi 0,2: [TP B.5](https://billiards.colostate.edu/technical_proofs/new/TP_B-5.pdf).
+  - Yuvarlanma direnci yaklaşık 0,01: [TP B.2](https://billiards.colostate.edu/technical_proofs/new/TP_B-2.pdf). Uygulamada 0,015 seçildi.
+  - Toplar arası esneklik katsayısı 0,90–0,96: [Nisan 2005 makalesi](https://billiards.colostate.edu/bd_articles/2005/april05.pdf). Uygulamada 0,95 seçildi.
+  - Bant katsayıları (esneklik 0,75, sürtünme 0,2) oyun hissine göre deneme yoluyla ayarlandı.
+- **Kayma ve yuvarlanma hareketi:** Kaymadan yuvarlanmaya geçiş (2/7 oranı) ve falsonun açısal hıza dönüşmesi (5/2R katsayısı) dolu bir kürenin eylemsizlik momentinden (2/5·m·R²) türetildi. Bu, katı cisim dinamiğinin standart sonucu ve yukarıdaki Alciatore kaynaklarında da kullanılıyor.
+- **Çarpışmalar:** İtme (impulse) tabanlı çarpışma çözümü ve [esneklik katsayısı](https://en.wikipedia.org/wiki/Coefficient_of_restitution). Wikipedia.
+- **Sabit zaman adımı:** Glenn Fiedler, [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/), Gaffer On Games. Fiziğin ekran yenileme hızından bağımsız olarak 1/120 saniyelik adımlarla ilerlemesi ve biriken sürenin her karede tüketilmesi bu makaledeki yaklaşımı izliyor.
+
+## Uyarlanan formüller ve algoritmalar
+
+| Nerede                                   | Ne                                                              | Kaynak                                                                                                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/generate-images.mjs`            | Eşkenar üçgenin işaretli mesafe fonksiyonu (`triangleDistance`) | Inigo Quilez, [2D distance functions](https://iquilezles.org/articles/distfunctions2d), "Equilateral Triangle - exact". GLSL'den JavaScript'e uyarlandı.             |
+| `scripts/generate-images.mjs`            | Topun ışıklandırması (yarı vektörlü parlama)                    | Blinn-Phong yansıma modeli, [Wikipedia](https://en.wikipedia.org/wiki/Blinn%E2%80%93Phong_reflection_model)                                                          |
+| `scripts/generate-images.mjs`            | PNG dosya yapısı ve CRC-32                                      | W3C, [PNG Specification](https://www.w3.org/TR/png/). Sıkıştırma Node.js'in yerleşik `zlib` modülüyle.                                                               |
+| `scripts/generate-sounds.mjs`            | Tohumlu rastgele sayı üreteci (1664525, 1013904223 sabitleri)   | [Doğrusal eşlik üreteci](https://en.wikipedia.org/wiki/Linear_congruential_generator), Numerical Recipes sabitleri                                                   |
+| `scripts/generate-sounds.mjs`            | WAV dosya yapısı                                                | [WAV](https://en.wikipedia.org/wiki/WAV) (RIFF, 16 bit PCM)                                                                                                          |
+| `src/game/rack.ts`                       | Rafın karıştırılması                                            | [Fisher–Yates karıştırması](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle)                                                                              |
+| `src/physics/prediction.ts`              | Nişan çizgisinin ilk değeceği topu bulma                        | Işın ile daire kesişimi (ikinci derece denklemin çözümü)                                                                                                             |
+| `src/db/repositories/statsRepository.ts` | Galibiyet serilerinin tek SQL sorgusunda hesaplanması           | "Gaps and islands" tekniği: `ROW_NUMBER() OVER` farkıyla ardışık galibiyetleri gruplama. [SQLite pencere fonksiyonları](https://www.sqlite.org/windowfunctions.html) |
+
+## Belgeler
+
+- [Expo belgeleri](https://docs.expo.dev)
+- [React Native belgeleri](https://reactnative.dev/docs/getting-started)
+- [React Native Skia belgeleri](https://shopify.github.io/react-native-skia/)
+- [Reanimated belgeleri](https://docs.swmansion.com/react-native-reanimated/)
+- [SQLite belgeleri](https://www.sqlite.org/docs.html)
+
+## Araçlar
+
+- [Node.js](https://nodejs.org), npm
+- [Android Studio](https://developer.android.com/studio) emülatörü ve `adb`
+- [Expo Go](https://expo.dev/go)
+- [Git](https://git-scm.com) ve [GitHub](https://github.com)
