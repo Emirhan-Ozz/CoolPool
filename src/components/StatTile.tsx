@@ -18,7 +18,7 @@ export function StatTile({ icon, label, value }: StatTileProps) {
     >
       <Icon name={icon} size={20} color={theme.accent} />
       <AppText variant="heading">{value}</AppText>
-      <AppText variant="caption" numberOfLines={1}>
+      <AppText variant="caption" numberOfLines={2}>
         {label}
       </AppText>
     </View>
