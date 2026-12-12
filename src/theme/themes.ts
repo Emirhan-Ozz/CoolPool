@@ -2,6 +2,17 @@ export const THEME_NAMES = ['neon', 'aqua', 'ruby', 'chill'] as const;
 
 export type ThemeName = (typeof THEME_NAMES)[number];
 
+export type TableColors = {
+  cloth: string;
+  clothShade: string;
+  cushion: string;
+  rail: string;
+  railEdge: string;
+  pocket: string;
+  diamond: string;
+  railGlow: string | null;
+};
+
 export type Theme = {
   label: string;
   background: string;
@@ -19,6 +30,7 @@ export type Theme = {
   warning: string;
   glow: string;
   titleGlowRadius: number;
+  table: TableColors;
 };
 
 export const themes: Record<ThemeName, Theme> = {
@@ -39,6 +51,16 @@ export const themes: Record<ThemeName, Theme> = {
     warning: '#e0b100',
     glow: 'rgba(255, 43, 214, 0.22)',
     titleGlowRadius: 18,
+    table: {
+      cloth: '#2b1157',
+      clothShade: '#1a0838',
+      cushion: '#3a1a72',
+      rail: '#120a24',
+      railEdge: '#2c1650',
+      pocket: '#030208',
+      diamond: '#ff9df0',
+      railGlow: '#ff2bd6',
+    },
   },
   aqua: {
     label: 'Aqua',
@@ -57,6 +79,16 @@ export const themes: Record<ThemeName, Theme> = {
     warning: '#f2a65a',
     glow: 'rgba(79, 195, 247, 0.25)',
     titleGlowRadius: 0,
+    table: {
+      cloth: '#0f6aa6',
+      clothShade: '#09487a',
+      cushion: '#137bbf',
+      rail: '#3d2618',
+      railEdge: '#5b3a24',
+      pocket: '#06101a',
+      diamond: '#e4f4ff',
+      railGlow: null,
+    },
   },
   ruby: {
     label: 'Ruby',
@@ -75,6 +107,16 @@ export const themes: Record<ThemeName, Theme> = {
     warning: '#e0a84e',
     glow: 'rgba(224, 112, 126, 0.20)',
     titleGlowRadius: 0,
+    table: {
+      cloth: '#7d1f36',
+      clothShade: '#561324',
+      cushion: '#922742',
+      rail: '#2a1512',
+      railEdge: '#4a2620',
+      pocket: '#0d0608',
+      diamond: '#f6e9ec',
+      railGlow: null,
+    },
   },
   chill: {
     label: 'Chill',
@@ -93,5 +135,15 @@ export const themes: Record<ThemeName, Theme> = {
     warning: '#d9a44e',
     glow: 'rgba(217, 119, 87, 0.20)',
     titleGlowRadius: 0,
+    table: {
+      cloth: '#8a6b4c',
+      clothShade: '#664d35',
+      cushion: '#9a7a59',
+      rail: '#2f2620',
+      railEdge: '#4d4036',
+      pocket: '#121010',
+      diamond: '#f5f4ef',
+      railGlow: null,
+    },
   },
 };
