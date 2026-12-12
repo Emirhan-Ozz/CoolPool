@@ -45,7 +45,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "sounds": "node scripts/generate-sounds.mjs"
+    "sounds": "node scripts/generate-sounds.mjs",
+    "images": "node scripts/generate-images.mjs"
   },
   "private": true,
   "overrides": {
