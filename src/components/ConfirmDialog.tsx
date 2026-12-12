@@ -30,6 +30,7 @@ export function ConfirmDialog({
       visible={visible}
       transparent
       animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onCancel}
@@ -55,5 +56,5 @@ const styles = StyleSheet.create({
     padding: 24,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
   },
-  dialog: { gap: 12, padding: 20 },
+  dialog: { width: '100%', maxWidth: 480, alignSelf: 'center', gap: 12, padding: 20 },
 });
