@@ -33,30 +33,42 @@ export default function MenuScreen() {
             icon="billiards"
             onPress={() => router.push('/match/new')}
           />
-          <Button
-            label={t('menu.history')}
-            icon="history"
-            variant="secondary"
-            onPress={() => router.push('/history')}
-          />
-          <Button
-            label={t('menu.leaderboard')}
-            icon="podium"
-            variant="secondary"
-            onPress={() => router.push('/leaderboard')}
-          />
-          <Button
-            label={t('menu.players')}
-            icon="account-group"
-            variant="secondary"
-            onPress={() => router.push('/players')}
-          />
-          <Button
-            label={t('menu.howToPlay')}
-            icon="help-circle-outline"
-            variant="secondary"
-            onPress={() => router.push('/how-to-play')}
-          />
+          <View style={styles.row}>
+            <View style={styles.cell}>
+              <Button
+                label={t('menu.history')}
+                icon="history"
+                variant="secondary"
+                onPress={() => router.push('/history')}
+              />
+            </View>
+            <View style={styles.cell}>
+              <Button
+                label={t('menu.leaderboard')}
+                icon="podium"
+                variant="secondary"
+                onPress={() => router.push('/leaderboard')}
+              />
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.cell}>
+              <Button
+                label={t('menu.players')}
+                icon="account-group"
+                variant="secondary"
+                onPress={() => router.push('/players')}
+              />
+            </View>
+            <View style={styles.cell}>
+              <Button
+                label={t('menu.howToPlay')}
+                icon="help-circle-outline"
+                variant="secondary"
+                onPress={() => router.push('/how-to-play')}
+              />
+            </View>
+          </View>
           <Button
             label={t('menu.settings')}
             icon="cog"
@@ -70,8 +82,10 @@ export default function MenuScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { flex: 1, padding: 24, gap: 32 },
+  content: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: 24, gap: 32 },
   brand: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   title: { fontSize: 52, lineHeight: 64, fontWeight: '900', paddingHorizontal: 16 },
-  actions: { gap: 12 },
+  actions: { flex: 1.2, maxWidth: 520, gap: 12 },
+  row: { flexDirection: 'row', gap: 12 },
+  cell: { flex: 1 },
 });
