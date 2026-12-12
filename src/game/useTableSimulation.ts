@@ -48,7 +48,11 @@ export function useTableSimulation() {
   );
 
   const shoot = useCallback(
-    (strike: Strike, onFinished: (events: PhysicsEvent[]) => void) => {
+    (
+      strike: Strike,
+      onFinished: (events: PhysicsEvent[]) => void,
+      onFrame?: (events: PhysicsEvent[]) => void,
+    ) => {
       const current = ballsRef.current;
       const events: PhysicsEvent[] = [];
       let lastTime: number | null = null;
@@ -57,11 +61,14 @@ export function useTableSimulation() {
       const advance = (now: number) => {
         if (lastTime !== null) pendingTime += Math.min((now - lastTime) / 1000, MAX_FRAME_SECONDS);
         lastTime = now;
+        const frameEvents: PhysicsEvent[] = [];
         while (pendingTime >= TIME_STEP) {
-          events.push(...stepSimulation(current));
+          frameEvents.push(...stepSimulation(current));
           pendingTime -= TIME_STEP;
         }
+        events.push(...frameEvents);
         frames.set(toFrames(current));
+        if (frameEvents.length > 0) onFrame?.(frameEvents);
 
         if (isTableAtRest(current)) {
           setIsMoving(false);
