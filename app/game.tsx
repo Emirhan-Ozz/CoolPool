@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { MatchHighlights } from '@/achievements/achievementRules';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Icon } from '@/components/Icon';
 import { useRepositories } from '@/db/DatabaseProvider';
+import type { MatchAchievement } from '@/db/repositories/achievementRepository';
 import type { FinishedMatch } from '@/db/repositories/matchRepository';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
@@ -18,6 +20,7 @@ import type { MatchPlayers } from '@/match/finishedMatch';
 import { MatchOverDialog } from '@/match/MatchOverDialog';
 import { matchStatus } from '@/match/matchMessages';
 import { PlayerPanel } from '@/match/PlayerPanel';
+import { saveMatchResult } from '@/match/saveMatchResult';
 import { useMatch } from '@/match/useMatch';
 import { CUE_BALL } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
@@ -26,7 +29,7 @@ import type { TipOffset } from '@/physics/strike';
 import { distance, length, subtract, vec, type Vec2 } from '@/physics/vector';
 import { PoolTable } from '@/render/PoolTable';
 import { createTableLayout } from '@/render/tableLayout';
-import { isOnEight, opponentOf } from '@/rules/eightBall';
+import { isOnEight } from '@/rules/eightBall';
 import { canPlaceBall, clampToArea } from '@/rules/placement';
 import { useSettings } from '@/settings/SettingsProvider';
 import { useTheme } from '@/theme/useTheme';
@@ -59,23 +62,28 @@ function BackButton({ onPress }: { onPress: () => void }) {
 function Match({ players }: { players: MatchPlayers }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { matches } = useRepositories();
+  const repositories = useRepositories();
   const { aimAssist } = useSettings().settings;
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [aim, setAim] = useState<Vec2>(vec(1, 0));
   const [power, setPower] = useState(0);
   const [tipOffset, setTipOffset] = useState(NO_SPIN);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [unlocked, setUnlocked] = useState<MatchAchievement[]>([]);
   const [pendingLeave, setPendingLeave] = useState<{ repeat: () => void } | null>(null);
   const [leaving, setLeaving] = useState(false);
   const touchMode = useRef<'aim' | 'place'>('aim');
 
   const saveMatch = useCallback(
-    (match: FinishedMatch) => {
+    (match: FinishedMatch, highlights: MatchHighlights) => {
       setSaveFailed(false);
-      matches.save(match).catch(() => setSaveFailed(true));
+      setUnlocked([]);
+      saveMatchResult(repositories, match, highlights)
+        .then(({ matchId }) => repositories.achievements.listForMatch(matchId))
+        .then(setUnlocked)
+        .catch(() => setSaveFailed(true));
     },
-    [matches],
+    [repositories],
   );
   const { balls, frames, isMoving, placeBall, state, outcome, shoot, rematch } = useMatch(
     players,
@@ -83,6 +91,12 @@ function Match({ players }: { players: MatchPlayers }) {
   );
 
   const names: [string, string] = [players[0].name, players[1].name];
+
+  const startRematch = () => {
+    setUnlocked([]);
+    setSaveFailed(false);
+    rematch();
+  };
   const isOver = state.winner !== null;
   const layout = useMemo(() => createTableLayout(area.width, area.height), [area]);
   const ballsOnTable = balls.filter((ball) => !ball.pocketed).map((ball) => ball.number);
@@ -199,12 +213,11 @@ function Match({ players }: { players: MatchPlayers }) {
       </View>
 
       <MatchOverDialog
-        visible={isOver}
-        winnerName={state.winner === null ? '' : names[state.winner]}
-        loserName={state.winner === null ? '' : names[opponentOf(state.winner)]}
-        reason={state.winReason}
+        players={players}
+        state={state}
+        unlocked={unlocked}
         saveFailed={saveFailed}
-        onRematch={rematch}
+        onRematch={startRematch}
         onExit={() => router.back()}
       />
       <ConfirmDialog
