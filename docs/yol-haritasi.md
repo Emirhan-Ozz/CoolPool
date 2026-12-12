@@ -4,19 +4,20 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 
 ## Kararlar
 
-| Konu             | Karar                                                                    |
-| ---------------- | ------------------------------------------------------------------------ |
-| Oyun             | Sadece 8 top, 2 kişi aynı cihazda                                        |
-| Fizik            | Oyun motoru ve hazır fizik kütüphanesi yok; saf TypeScript               |
-| Çizim            | `@shopify/react-native-skia` + `react-native-reanimated`                 |
-| Ekran yönü       | Oyun ekranı yatay, menüler dikey                                         |
-| Varsayılan tema  | Neon (diğerleri Aqua, Ruby, Chill)                                       |
-| Dil              | Türkçe + İngilizce, ilk açılışta cihaz dili                              |
-| Veritabanı       | Sadece lokal `expo-sqlite`                                               |
-| Test cihazı      | Önce Android emülatörü (`Medium_Phone`), sonra Galaxy S10 Plus           |
-| Kod içi yorum    | Yok; açıklamalar ayrı bir anlatım dosyasında olacak                      |
-| Başarımlar       | Şimdilik 8 tane (`src/db/seedAchievements.ts`), proje oturunca eklenecek |
-| Commit mesajları | İngilizce, küçük harf, en fazla 5-6 kelime, küçük adımlar                |
+| Konu             | Karar                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oyun             | Sadece 8 top, 2 kişi aynı cihazda                                                                                                                                                            |
+| Fizik            | Oyun motoru ve hazır fizik kütüphanesi yok; saf TypeScript                                                                                                                                   |
+| Çizim            | `@shopify/react-native-skia` + `react-native-reanimated`                                                                                                                                     |
+| Ekran yönü       | Oyun ekranı yatay, menüler dikey                                                                                                                                                             |
+| Varsayılan tema  | Neon (diğerleri Aqua, Ruby, Chill)                                                                                                                                                           |
+| Dil              | Türkçe + İngilizce, ilk açılışta cihaz dili                                                                                                                                                  |
+| Veritabanı       | Sadece lokal `expo-sqlite`                                                                                                                                                                   |
+| Test cihazı      | Önce Android emülatörü (`Medium_Phone`), sonra Galaxy S10 Plus                                                                                                                               |
+| Kod içi yorum    | Yok; açıklamalar ayrı bir anlatım dosyasında olacak                                                                                                                                          |
+| Başarımlar       | Şimdilik 8 tane (`src/db/seedAchievements.ts`), proje oturunca eklenecek                                                                                                                     |
+| Commit mesajları | İngilizce, küçük harf, en fazla 5-6 kelime, küçük adımlar                                                                                                                                    |
+| 8 top kuralları  | WPA kuralları temel alındı; cep söyleme yok, grup ilk sokulan topa göre belirlenir, kırışta giren 8 yerine konur, kırış çizgi gerisinden yapılır, faulde rakibe masanın her yerinde top elde |
 
 ## Bitenler
 
@@ -30,18 +31,19 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Fizik motoru (`src/physics`): kayma ve yuvarlanma sürtünmesi, üst/alt/yan falso, top-top ve bant çarpışması, cepler, sabit zaman adımı ve alt adımlar
 - 8 top rafı (8 ortada, arka köşelerde farklı gruplar) ve hayalet top ile vuruş tahmini
 - Fizik testleri: durma, takip ve geri çekme, 90 derece ayrılma, enerji artmaması, bant dönüşü, cepler, tekrarlanabilirlik
-- Yatay oyun ekranı: Skia masa, toplar, isteka, nişan çizgisi, güç çubuğu, falso seçici, yeniden dizme
+- Yatay oyun ekranı: Skia masa, toplar, isteka, nişan çizgisi, güç çubuğu, falso seçici
+- 8 top kural motoru (`src/rules`): açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, oyuncu istatistikleri
+- Maç akışı: oyuncu seçimi ve kırış sırası, sıra ve grup gösteren oyuncu panelleri, beyaz topu sürükleyerek yerleştirme, maç sonunda veritabanına kayıt, rövanş, maçtan çıkış onayı
 
 ## Sıradakiler
 
-1. 8 top kural motoru, faul ve topu elde alma, oyuncu seçimi, maç akışı
-2. Ses efektleri ve titreşim
-3. Maç sonu özeti, maç geçmişi ve detayı, istatistikler, liderlik, başarımlar ekranları
-4. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
-5. Nasıl oynanır ekranı, görsel cilalama
-6. README, KAYNAKLAR.md, kod anlatım dosyası
-7. Galaxy S10 Plus üzerinde deneme
-8. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
+1. Ses efektleri ve titreşim
+2. Maç sonu özeti, başarımların açılması, maç geçmişi ve detayı, istatistikler, liderlik, başarımlar ekranları
+3. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
+4. Nasıl oynanır ekranı, görsel cilalama
+5. README, KAYNAKLAR.md, kod anlatım dosyası
+6. Galaxy S10 Plus üzerinde deneme
+7. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
 
 ## Karşılaşılan problemler ve çözümler
 
@@ -60,6 +62,9 @@ Sunumdaki "problemler ve çözümler" bölümü için.
 | React Compiler lint kuralı: render sırasında ref okuma ve shared value yazma     | İlk raf `useState` ile bir kez kuruluyor, Reanimated değerleri `.set()` ile güncelleniyor, vuruş bitişi geri çağırma olarak veriliyor                     |
 | Masa ekrandan taşıyordu (`onLayout` iç boşlukları da sayıyor)                    | Ölçüm sadece masanın bulunduğu iç kutudan alınıyor, ipucu yazısı ayrı satıra taşındı                                                                      |
 | Yatay modda alt güvenli alan 0 geliyor, yazı Android hareket çubuğuyla çakışıyor | Oyun ekranının altına sabit boşluk eklendi                                                                                                                |
+| Maçtan çık onayına basınca aynı onay penceresi tekrar açılıyordu                 | `usePreventRemove` engeli önce kapatılıyor, ardından engellenen geri gitme `repeat()` ile tekrarlanıyor                                                   |
+| Beyaz top cebin ağzına yerleştirilebiliyordu                                     | Yerleştirmede her cebe en az cep yarıçapı + top yarıçapı mesafe şartı eklendi                                                                             |
+| React Compiler lint kuralı: effect içinde doğrudan setState                      | Oyuncular yüklenirken durum sadece veritabanı sorgusunun sonucunda güncelleniyor                                                                          |
 
 ## Çalıştırma
 
