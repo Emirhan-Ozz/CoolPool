@@ -40,11 +40,12 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Liderlik tablosu ve oyuncu profili (SQL toplama sorgularıyla 10 istatistik, galibiyet serileri, başarım rozetleri, son maçlar)
 - Ses ve titreşim: 6 ses efekti `scripts/generate-sounds.mjs` ile kod içinde sentezleniyor (dış ses dosyası yok); top, bant ve cep sesleri simülasyonun her karesindeki fizik olaylarından çalıyor, şiddet sese yansıyor; vuruş, cep, faul ve galibiyette titreşim; ayarlardan ikisi de kapatılabiliyor
 - Duraklat menüsü: devam et, maçı yeniden başlat, ana menü ve hızlı ayarlar (ses, titreşim, nişan yardımı); telefonun geri tuşu da menüyü açıyor, vuruş sürerken toplar duruyor
+- Nasıl oynanır ekranı: amaç, top grupları, kontroller, açılış, fauller ve maçın sonu; ana menüden ve duraklat menüsünden açılıyor
 
 ## Sıradakiler
 
 1. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
-2. Nasıl oynanır ekranı, görsel cilalama
+2. Görsel cilalama
 3. README, KAYNAKLAR.md, kod anlatım dosyası
 4. Galaxy S10 Plus üzerinde deneme
 5. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
