@@ -29,8 +29,14 @@ export default function MenuScreen() {
 
         <View style={styles.actions}>
           <Button
+            label={t('menu.newMatch')}
+            icon="billiards"
+            onPress={() => router.push('/game')}
+          />
+          <Button
             label={t('menu.players')}
             icon="account-group"
+            variant="secondary"
             onPress={() => router.push('/players')}
           />
           <Button

@@ -1,5 +1,6 @@
 {
   "menu.tagline": "8-ball for two, on one table",
+  "menu.newMatch": "New match",
   "menu.players": "Players",
   "menu.settings": "Settings",
   "common.back": "Back",
@@ -35,5 +36,9 @@
   "settings.data": "Data",
   "settings.reset": "Delete players and matches",
   "settings.resetTitle": "Delete all data?",
-  "settings.resetDescription": "All players, matches, statistics and unlocked achievements will be deleted. This cannot be undone."
+  "settings.resetDescription": "All players, matches, statistics and unlocked achievements will be deleted. This cannot be undone.",
+  "game.power": "Power",
+  "game.spin": "Spin",
+  "game.rerack": "Re-rack",
+  "game.aimHint": "Touch the table to aim, pull the power bar down and let go to shoot"
 }

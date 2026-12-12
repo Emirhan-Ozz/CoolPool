@@ -1,5 +1,6 @@
 {
   "menu.tagline": "Aynı masada, iki kişilik 8 top",
+  "menu.newMatch": "Yeni maç",
   "menu.players": "Oyuncular",
   "menu.settings": "Ayarlar",
   "common.back": "Geri",
@@ -35,5 +36,9 @@
   "settings.data": "Veriler",
   "settings.reset": "Oyuncuları ve maçları sil",
   "settings.resetTitle": "Tüm veriler silinsin mi?",
-  "settings.resetDescription": "Bütün oyuncular, maçlar, istatistikler ve kazanılan başarımlar silinir. Bu işlem geri alınamaz."
+  "settings.resetDescription": "Bütün oyuncular, maçlar, istatistikler ve kazanılan başarımlar silinir. Bu işlem geri alınamaz.",
+  "game.power": "Güç",
+  "game.spin": "Falso",
+  "game.rerack": "Yeniden diz",
+  "game.aimHint": "Nişan almak için masaya dokun, vurmak için gücü aşağı çekip bırak"
 }
