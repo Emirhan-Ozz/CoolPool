@@ -34,8 +34,12 @@ export type MatchSummary = {
   id: number;
   player1Id: number;
   player1Name: string;
+  player1Avatar: string;
+  player1Color: string;
   player2Id: number;
   player2Name: string;
+  player2Avatar: string;
+  player2Color: string;
   winnerId: number;
   winReason: WinReason;
   endedAt: number;
@@ -47,8 +51,12 @@ const MATCH_SUMMARY_QUERY = `
     m.id,
     m.player1_id AS player1Id,
     p1.name AS player1Name,
+    p1.avatar_key AS player1Avatar,
+    p1.color AS player1Color,
     m.player2_id AS player2Id,
     p2.name AS player2Name,
+    p2.avatar_key AS player2Avatar,
+    p2.color AS player2Color,
     m.winner_id AS winnerId,
     m.win_reason AS winReason,
     m.ended_at AS endedAt,
@@ -115,6 +123,16 @@ export function createMatchRepository(db: Database) {
       return db.getAllAsync<MatchSummary>(
         `${MATCH_SUMMARY_QUERY} ORDER BY m.ended_at DESC, m.id DESC LIMIT ?`,
         [limit],
+      );
+    },
+
+    listForPlayer(playerId: number, limit = 5) {
+      return db.getAllAsync<MatchSummary>(
+        `${MATCH_SUMMARY_QUERY}
+         WHERE ? IN (m.player1_id, m.player2_id)
+         ORDER BY m.ended_at DESC, m.id DESC
+         LIMIT ?`,
+        [playerId, limit],
       );
     },
 

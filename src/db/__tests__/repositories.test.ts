@@ -114,6 +114,19 @@ describe('matches', () => {
     expect((await repositories.matches.getShots(id))[1].foulType).toBe('scratch');
   });
 
+  it('lists only the matches of one player, newest first', async () => {
+    const bora = await addPlayer('Bora');
+    const first = await repositories.matches.save(finishedMatch(ada));
+    await repositories.matches.save(
+      finishedMatch(bora, { playerStats: [playerStats(can), playerStats(bora)] }),
+    );
+    const last = await repositories.matches.save(finishedMatch(can));
+
+    const adaMatches = await repositories.matches.listForPlayer(ada);
+    expect(adaMatches.map(({ id }) => id)).toEqual([last, first]);
+    expect(adaMatches[0]).toMatchObject({ player1Avatar: 'cat', player1Color: '#ff2bd6' });
+  });
+
   it('rolls back the whole match when one part is invalid', async () => {
     const unknownPlayer = 999;
     const invalid = finishedMatch(ada, {
