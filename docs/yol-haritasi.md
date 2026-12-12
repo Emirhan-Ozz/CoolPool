@@ -27,32 +27,39 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Gerçek SQLite üzerinde repository testleri (liderlik, galibiyet serisi, transaction geri alma)
 - 4 tema, TR/EN çeviri, ayarların veritabanında saklanması
 - Ana menü, oyuncular (ekle, düzenle, sil), ayarlar ekranları
+- Fizik motoru (`src/physics`): kayma ve yuvarlanma sürtünmesi, üst/alt/yan falso, top-top ve bant çarpışması, cepler, sabit zaman adımı ve alt adımlar
+- 8 top rafı (8 ortada, arka köşelerde farklı gruplar) ve hayalet top ile vuruş tahmini
+- Fizik testleri: durma, takip ve geri çekme, 90 derece ayrılma, enerji artmaması, bant dönüşü, cepler, tekrarlanabilirlik
+- Yatay oyun ekranı: Skia masa, toplar, isteka, nişan çizgisi, güç çubuğu, falso seçici, yeniden dizme
 
 ## Sıradakiler
 
-1. Fizik motoru: vektör, top, masa, çarpışma, bant, cep, sabit zaman adımı, spin
-2. Skia ile masa, top ve isteka çizimi; nişan çizgisi ve güç çubuğu
-3. Top yolu tahmini, ses efektleri, titreşim
-4. 8 top kural motoru, faul ve topu elde alma, maç akışı
-5. Maç sonu özeti, maç geçmişi ve detayı, istatistikler, liderlik, başarımlar ekranları
-6. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
-7. Nasıl oynanır ekranı, görsel cilalama
-8. README, KAYNAKLAR.md, kod anlatım dosyası
-9. Galaxy S10 Plus üzerinde deneme
-10. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
+1. 8 top kural motoru, faul ve topu elde alma, oyuncu seçimi, maç akışı
+2. Ses efektleri ve titreşim
+3. Maç sonu özeti, maç geçmişi ve detayı, istatistikler, liderlik, başarımlar ekranları
+4. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
+5. Nasıl oynanır ekranı, görsel cilalama
+6. README, KAYNAKLAR.md, kod anlatım dosyası
+7. Galaxy S10 Plus üzerinde deneme
+8. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
 
 ## Karşılaşılan problemler ve çözümler
 
 Sunumdaki "problemler ve çözümler" bölümü için.
 
-| Problem                                                        | Çözüm                                                                                                                                                     |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm install` sırasında `react-dom` sürüm çakışması            | `--force` yerine `package.json` içinde `overrides` ile `react-dom` 19.3.0'a sabitlendi; temiz kurulum (`npm ci`) bozulmadı                                |
-| Emülatörde Expo Go paketi %31'de takılıyor                     | Paket ağ adresi yerine `adb reverse tcp:8081 tcp:8081` ve `npx expo start --localhost` ile indirildi                                                      |
-| Repository'leri test etmek için telefona ihtiyaç               | Testlerde Node'un yerleşik `node:sqlite` modülü, `expo-sqlite` ile aynı arayüzü sunan küçük bir adaptörle kullanıldı; aynı SQL gerçek SQLite'ta çalışıyor |
-| Vurgu renginin üstünde beyaz yazı okunmuyor (kontrast 2.3–3.7) | Vurgu renkli düğmelerde yazı rengi temanın koyu arka planı yapıldı (kontrast 4.5 üstü)                                                                    |
-| Silinen oyuncunun maçları geçmişten kaybolurdu                 | Oyuncular yumuşak siliniyor (`deleted_at`); isim benzersizliği sadece aktif oyuncular için (kısmi unique index)                                           |
-| `withExclusiveTransactionAsync` yabancı anahtarları kapatıyor  | Maç kaydında `withTransactionAsync` kullanıldı, böylece `PRAGMA foreign_keys` geçerli kalıyor                                                             |
+| Problem                                                                          | Çözüm                                                                                                                                                     |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm install` sırasında `react-dom` sürüm çakışması                              | `--force` yerine `package.json` içinde `overrides` ile `react-dom` 19.3.0'a sabitlendi; temiz kurulum (`npm ci`) bozulmadı                                |
+| Emülatörde Expo Go paketi %31'de takılıyor                                       | Paket ağ adresi yerine `adb reverse tcp:8081 tcp:8081` ve `npx expo start --localhost` ile indirildi                                                      |
+| Repository'leri test etmek için telefona ihtiyaç                                 | Testlerde Node'un yerleşik `node:sqlite` modülü, `expo-sqlite` ile aynı arayüzü sunan küçük bir adaptörle kullanıldı; aynı SQL gerçek SQLite'ta çalışıyor |
+| Vurgu renginin üstünde beyaz yazı okunmuyor (kontrast 2.3–3.7)                   | Vurgu renkli düğmelerde yazı rengi temanın koyu arka planı yapıldı (kontrast 4.5 üstü)                                                                    |
+| Silinen oyuncunun maçları geçmişten kaybolurdu                                   | Oyuncular yumuşak siliniyor (`deleted_at`); isim benzersizliği sadece aktif oyuncular için (kısmi unique index)                                           |
+| `withExclusiveTransactionAsync` yabancı anahtarları kapatıyor                    | Maç kaydında `withTransactionAsync` kullanıldı, böylece `PRAGMA foreign_keys` geçerli kalıyor                                                             |
+| Hızlı topun bir karede diğer topun içinden geçmesi (tünelleme)                   | Her karede en hızlı topa göre alt adım sayısı hesaplanıyor; bir alt adımda top yarıçapının %40'ından fazla yol almıyor                                    |
+| Kare süresi cihaza göre değişince fizik sonucu değişebilir                       | Fizik sabit 1/120 sn adımla ilerliyor, ekran yenilemesi biriken süreyi tüketiyor; aynı vuruş her cihazda aynı sonucu veriyor                              |
+| React Compiler lint kuralı: render sırasında ref okuma ve shared value yazma     | İlk raf `useState` ile bir kez kuruluyor, Reanimated değerleri `.set()` ile güncelleniyor, vuruş bitişi geri çağırma olarak veriliyor                     |
+| Masa ekrandan taşıyordu (`onLayout` iç boşlukları da sayıyor)                    | Ölçüm sadece masanın bulunduğu iç kutudan alınıyor, ipucu yazısı ayrı satıra taşındı                                                                      |
+| Yatay modda alt güvenli alan 0 geliyor, yazı Android hareket çubuğuyla çakışıyor | Oyun ekranının altına sabit boşluk eklendi                                                                                                                |
 
 ## Çalıştırma
 
