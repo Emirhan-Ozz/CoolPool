@@ -36,7 +36,8 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 - **8 başarım:** ilk galibiyet, açılışta top sokma, faulsüz maç, 3 maçlık galibiyet serisi, masayı tek seferde temizleme, 10 maç, banttan 8, geri çekmeyle sokuş.
 - **Duraklat menüsü:** devam et, yeniden başlat, ana menü, hızlı ayarlar. Telefonun geri tuşu da menüyü açıyor; vuruş sürerken toplar duruyor.
 - **Ses ve titreşim:** top, bant ve cep sesleri fizik olaylarından çalıyor, çarpmanın şiddeti sese yansıyor.
-- **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor.
+- **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Neon'da bantlar ve toplar ışıldıyor.
+- **Animasyonlar:** top cebe düşerken küçülüp cebin içine kayıyor.
 - **2 dil** (Türkçe, İngilizce): ilk açılışta telefonun dili seçiliyor.
 
 ## Kullanılan teknolojiler

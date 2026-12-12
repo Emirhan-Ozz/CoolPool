@@ -239,6 +239,7 @@ Fizik motorunu ekrana bağlayan React hook'u.
   - React state'i (`balls`) sadece toplar durunca güncelleniyor (`publish`).
 - **Olaylar:** Her karede olan fizik olayları `onFrame` ile anında dışarı veriliyor; sesler buradan çalıyor. Toplar durunca tüm vuruşun olay listesi `onFinished` ile veriliyor; kural motoru bunu kullanıyor.
 - **Duraklatma:** `setPaused(true)` olunca döngü çalışmaya devam ediyor ama süre biriktirmiyor. Menü kapanınca toplar kaldıkları yerden devam ediyor.
+- **Cebe düşme:** Fizikte top cebe girdiği anda masadan kalkıyor. Ekranda ise 0,2 saniye boyunca son görüldüğü yerden cebin ortasına kayıyor, küçülüyor ve soluyor. Bunun için her topun karesinde 0 (masada) ile 1 (cepte) arasında bir `sink` değeri var. Vuruş, son top cebe tamamen düşmeden bitmiş sayılmıyor.
 - **Diğer:** `placeBall`, `respotBall` ve `rerack` beyaz topu taşımak, 8'i yerine koymak ve yeni raf kurmak için.
 
 ### `PowerBar.tsx`, `SpinPicker.tsx`
@@ -267,7 +268,8 @@ Tüm masa tek bir Skia `Canvas` içinde çiziliyor (`PoolTable.tsx`). Skia, GPU 
   - Beyaz top çizginin gerisine konacaksa o alan vurgulanıyor.
 - **`BallSprite.tsx`:**
   - Her top bir gölge, bir gövde (çizgili toplarda ortası renkli bant), bir numara dairesi ve bir parlama noktasıyla çiziliyor.
-  - Konum `useDerivedValue` ile doğrudan `frames` shared value'sundan okunuyor; top hareket ederken React hiç çalışmıyor.
+  - Konum `useDerivedValue` ile doğrudan `frames` shared value'sundan okunuyor; top hareket ederken React hiç çalışmıyor. Cebe düşerken `sink` değerine göre küçülüp soluyor.
+  - Neon temada her topun etrafında kendi renginde hafif bir ışıma var (`BlurMask`, `outer` stili sadece topun dışını boyuyor).
 - **`AimGuide.tsx`:** Beyazdan hayalet topa kesikli çizgi ve hayalet topun dairesi çiziliyor. Nişan yardımı açıksa hedef topun ve beyaz topun gideceği yönler de ekleniyor.
 - **`CueStick.tsx`:** İsteka nişan yönünün tersinde duruyor; güç arttıkça geri çekiliyor. Renk geçişleri ahşap görünümü veriyor.
 - **`ballColors.ts`, `MiniBall.tsx`:** Top renkleri ve oyuncu panelinde ve "Nasıl oynanır" ekranında kullanılan küçük top gösterimi.
