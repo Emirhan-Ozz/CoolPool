@@ -52,6 +52,12 @@ export default function MenuScreen() {
             onPress={() => router.push('/players')}
           />
           <Button
+            label={t('menu.howToPlay')}
+            icon="help-circle-outline"
+            variant="secondary"
+            onPress={() => router.push('/how-to-play')}
+          />
+          <Button
             label={t('menu.settings')}
             icon="cog"
             variant="secondary"
