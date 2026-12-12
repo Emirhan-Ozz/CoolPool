@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
@@ -73,6 +73,7 @@ function Match({ players }: { players: MatchPlayers }) {
   const [pendingLeave, setPendingLeave] = useState<{ repeat: () => void } | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [paused, setPaused] = useState(false);
+  const isFocused = useIsFocused();
   const touchMode = useRef<'aim' | 'place'>('aim');
 
   const saveMatch = useCallback(
@@ -249,10 +250,11 @@ function Match({ players }: { players: MatchPlayers }) {
         onExit={() => router.back()}
       />
       <PauseMenu
-        visible={paused && !isOver}
+        visible={paused && !isOver && isFocused}
         hasProgress={state.shots.length > 0}
         onResume={resume}
         onRestart={restartMatch}
+        onHowToPlay={() => router.push('/how-to-play')}
         onExit={() => setLeaving(true)}
       />
     </SafeAreaView>

@@ -12,10 +12,18 @@ type PauseMenuProps = {
   hasProgress: boolean;
   onResume: () => void;
   onRestart: () => void;
+  onHowToPlay: () => void;
   onExit: () => void;
 };
 
-export function PauseMenu({ visible, hasProgress, onResume, onRestart, onExit }: PauseMenuProps) {
+export function PauseMenu({
+  visible,
+  hasProgress,
+  onResume,
+  onRestart,
+  onHowToPlay,
+  onExit,
+}: PauseMenuProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -54,6 +62,12 @@ export function PauseMenu({ visible, hasProgress, onResume, onRestart, onExit }:
             <SettingSwitch setting="sound" label={t('settings.sound')} />
             <SettingSwitch setting="haptics" label={t('settings.haptics')} />
             <SettingSwitch setting="aimAssist" label={t('settings.aimAssist')} />
+            <Button
+              label={t('menu.howToPlay')}
+              icon="help-circle-outline"
+              variant="secondary"
+              onPress={onHowToPlay}
+            />
           </View>
         </Card>
       </View>
