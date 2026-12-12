@@ -5,31 +5,9 @@ import { Avatar } from '@/components/Avatar';
 import type { Player } from '@/db/repositories/playerRepository';
 import { useTranslation } from '@/i18n/useTranslation';
 import { EIGHT_BALL } from '@/physics/ball';
-import { STRIPE_BASE_COLOR, ballColor, isStripe } from '@/render/ballColors';
+import { GROUP_BALLS, MiniBall } from '@/render/MiniBall';
 import type { BallGroup } from '@/rules/eightBall';
 import { useTheme } from '@/theme/useTheme';
-
-const GROUP_BALLS: Record<BallGroup, number[]> = {
-  solid: [1, 2, 3, 4, 5, 6, 7],
-  stripe: [9, 10, 11, 12, 13, 14, 15],
-};
-
-function MiniBall({ number, potted }: { number: number; potted: boolean }) {
-  const color = ballColor(number);
-  const stripe = isStripe(number);
-
-  return (
-    <View
-      style={[
-        styles.miniBall,
-        stripe
-          ? { backgroundColor: STRIPE_BASE_COLOR, borderColor: color, borderWidth: 3 }
-          : { backgroundColor: color },
-        potted && styles.potted,
-      ]}
-    />
-  );
-}
 
 type PlayerPanelProps = {
   player: Player;
@@ -85,6 +63,4 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flex: 1 },
   balls: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
-  miniBall: { width: 13, height: 13, borderRadius: 7 },
-  potted: { opacity: 0.18 },
 });
