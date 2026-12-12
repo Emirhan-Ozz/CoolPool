@@ -11,6 +11,7 @@ export type TableColors = {
   pocket: string;
   diamond: string;
   railGlow: string | null;
+  ballGlow: boolean;
 };
 
 export type Theme = {
@@ -60,6 +61,7 @@ export const themes: Record<ThemeName, Theme> = {
       pocket: '#030208',
       diamond: '#ff9df0',
       railGlow: '#ff2bd6',
+      ballGlow: true,
     },
   },
   aqua: {
@@ -88,6 +90,7 @@ export const themes: Record<ThemeName, Theme> = {
       pocket: '#06101a',
       diamond: '#e4f4ff',
       railGlow: null,
+      ballGlow: false,
     },
   },
   ruby: {
@@ -116,6 +119,7 @@ export const themes: Record<ThemeName, Theme> = {
       pocket: '#0d0608',
       diamond: '#f6e9ec',
       railGlow: null,
+      ballGlow: false,
     },
   },
   chill: {
@@ -144,6 +148,7 @@ export const themes: Record<ThemeName, Theme> = {
       pocket: '#121010',
       diamond: '#f5f4ef',
       railGlow: null,
+      ballGlow: false,
     },
   },
 };

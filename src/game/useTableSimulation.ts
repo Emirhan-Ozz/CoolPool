@@ -12,9 +12,25 @@ import { findFreeSpot } from '@/rules/placement';
 import { createRack } from './rack';
 
 const MAX_FRAME_SECONDS = 0.1;
+const SINK_SECONDS = 0.2;
 
-const toFrames = (balls: Ball[]): BallFrame[] =>
-  balls.map(({ position, pocketed }) => ({ x: position.x, y: position.y, visible: !pocketed }));
+type Sinking = { from: Vec2; progress: number };
+
+const toFrame = ({ position, pocketed }: Ball): BallFrame => ({
+  x: position.x,
+  y: position.y,
+  sink: pocketed ? 1 : 0,
+});
+
+const toFrames = (balls: Ball[]) => balls.map(toFrame);
+
+function sinkingFrame(ball: Ball, { from, progress }: Sinking): BallFrame {
+  return {
+    x: from.x + (ball.position.x - from.x) * progress,
+    y: from.y + (ball.position.y - from.y) * progress,
+    sink: progress,
+  };
+}
 
 const findBall = (balls: Ball[], number: number) => balls.find((ball) => ball.number === number)!;
 
@@ -58,6 +74,8 @@ export function useTableSimulation() {
       const events: PhysicsEvent[] = [];
       let lastTime: number | null = null;
       let pendingTime = 0;
+      let shown = toFrames(current);
+      const sinking = new Map<number, Sinking>();
 
       const advance = (now: number) => {
         if (paused.current) {
@@ -65,7 +83,8 @@ export function useTableSimulation() {
           frameRequest.current = requestAnimationFrame(advance);
           return;
         }
-        if (lastTime !== null) pendingTime += Math.min((now - lastTime) / 1000, MAX_FRAME_SECONDS);
+        const delta = lastTime === null ? 0 : Math.min((now - lastTime) / 1000, MAX_FRAME_SECONDS);
+        pendingTime += delta;
         lastTime = now;
         const frameEvents: PhysicsEvent[] = [];
         while (pendingTime >= TIME_STEP) {
@@ -73,10 +92,26 @@ export function useTableSimulation() {
           pendingTime -= TIME_STEP;
         }
         events.push(...frameEvents);
-        frames.set(toFrames(current));
+
+        for (const sink of sinking.values()) {
+          sink.progress = Math.min(1, sink.progress + delta / SINK_SECONDS);
+        }
+        for (const event of frameEvents) {
+          if (event.type !== 'pocketed') continue;
+          const index = current.findIndex((ball) => ball.number === event.ball);
+          sinking.set(index, { from: { x: shown[index].x, y: shown[index].y }, progress: 0 });
+        }
+        shown = current.map((ball, index) => {
+          const sink = sinking.get(index);
+          return sink ? sinkingFrame(ball, sink) : toFrame(ball);
+        });
+        for (const [index, sink] of sinking) {
+          if (sink.progress >= 1) sinking.delete(index);
+        }
+        frames.set(shown);
         if (frameEvents.length > 0) onFrame?.(frameEvents);
 
-        if (isTableAtRest(current)) {
+        if (isTableAtRest(current) && sinking.size === 0) {
           setIsMoving(false);
           publish();
           onFinished(events);

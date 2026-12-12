@@ -73,6 +73,7 @@ export function PoolTable({
           scale={layout.scale}
           frames={frames}
           font={font}
+          glow={colors.ballGlow}
         />
       ))}
       {placement && cueBall && (
