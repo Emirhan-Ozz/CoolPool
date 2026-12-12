@@ -26,5 +26,5 @@ export function StatTile({ icon, label, value }: StatTileProps) {
 }
 
 const styles = StyleSheet.create({
-  tile: { flexBasis: '47%', flexGrow: 1, gap: 2, padding: 12, borderWidth: 1, borderRadius: 12 },
+  tile: { flexBasis: '18%', flexGrow: 1, gap: 2, padding: 12, borderWidth: 1, borderRadius: 12 },
 });

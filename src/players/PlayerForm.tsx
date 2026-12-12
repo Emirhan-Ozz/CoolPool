@@ -58,100 +58,106 @@ export function PlayerForm({
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.preview}>
-        <Avatar avatarKey={avatarKey} color={color} size={96} />
-      </View>
-
-      <View style={styles.section}>
-        <AppText variant="label">{t('playerForm.name')}</AppText>
-        <TextInput
-          accessibilityLabel={t('playerForm.name')}
-          value={name}
-          onChangeText={changeName}
-          maxLength={MAX_NAME_LENGTH}
-          autoCorrect={false}
-          returnKeyType="done"
-          cursorColor={theme.accent}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              backgroundColor: theme.surface,
-              borderColor: nameError ? theme.warning : theme.border,
-            },
-          ]}
-        />
-        <AppText
-          variant="caption"
-          color={nameError ? theme.warning : theme.muted}
-          accessibilityLiveRegion="polite"
-        >
-          {nameError ? t(nameError) : t('playerForm.nameHint', { max: MAX_NAME_LENGTH })}
-        </AppText>
-      </View>
-
-      <View style={styles.section}>
-        <AppText variant="label">{t('playerForm.avatar')}</AppText>
-        <View style={styles.options}>
-          {AVATAR_KEYS.map((key, index) => (
-            <Pressable
-              key={key}
-              accessibilityRole="radio"
-              accessibilityLabel={t('playerForm.avatarOption', { number: index + 1 })}
-              accessibilityState={{ selected: key === avatarKey }}
-              onPress={() => setAvatarKey(key)}
-              style={styles.option}
+      <View style={styles.column}>
+        <View style={styles.identity}>
+          <Avatar avatarKey={avatarKey} color={color} size={72} />
+          <View style={[styles.section, styles.name]}>
+            <AppText variant="label">{t('playerForm.name')}</AppText>
+            <TextInput
+              accessibilityLabel={t('playerForm.name')}
+              value={name}
+              onChangeText={changeName}
+              maxLength={MAX_NAME_LENGTH}
+              autoCorrect={false}
+              returnKeyType="done"
+              cursorColor={theme.accent}
+              style={[
+                styles.input,
+                {
+                  color: theme.text,
+                  backgroundColor: theme.surface,
+                  borderColor: nameError ? theme.warning : theme.border,
+                },
+              ]}
+            />
+            <AppText
+              variant="caption"
+              color={nameError ? theme.warning : theme.muted}
+              accessibilityLiveRegion="polite"
             >
-              <Avatar avatarKey={key} color={key === avatarKey ? color : theme.muted} size={60} />
-            </Pressable>
-          ))}
+              {nameError ? t(nameError) : t('playerForm.nameHint', { max: MAX_NAME_LENGTH })}
+            </AppText>
+          </View>
+        </View>
+
+        <Button label={t('common.save')} icon="check" onPress={submit} disabled={isSaving} />
+        {onDelete && (
+          <Button
+            label={t('playerForm.delete')}
+            icon="trash-can-outline"
+            variant="danger"
+            onPress={onDelete}
+          />
+        )}
+      </View>
+
+      <View style={[styles.column, styles.appearance]}>
+        <View style={styles.section}>
+          <AppText variant="label">{t('playerForm.avatar')}</AppText>
+          <View style={styles.options}>
+            {AVATAR_KEYS.map((key, index) => (
+              <Pressable
+                key={key}
+                accessibilityRole="radio"
+                accessibilityLabel={t('playerForm.avatarOption', { number: index + 1 })}
+                accessibilityState={{ selected: key === avatarKey }}
+                onPress={() => setAvatarKey(key)}
+                style={styles.option}
+              >
+                <Avatar avatarKey={key} color={key === avatarKey ? color : theme.muted} size={52} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <AppText variant="label">{t('playerForm.color')}</AppText>
+          <View style={styles.options}>
+            {PLAYER_COLORS.map((option, index) => (
+              <Pressable
+                key={option}
+                accessibilityRole="radio"
+                accessibilityLabel={t('playerForm.colorOption', { number: index + 1 })}
+                accessibilityState={{ selected: option === color }}
+                onPress={() => setColor(option)}
+                style={styles.option}
+              >
+                <View style={[styles.color, { backgroundColor: option }]}>
+                  {option === color && <Icon name="check" color="#1a1a1a" size={24} />}
+                </View>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </View>
-
-      <View style={styles.section}>
-        <AppText variant="label">{t('playerForm.color')}</AppText>
-        <View style={styles.options}>
-          {PLAYER_COLORS.map((option, index) => (
-            <Pressable
-              key={option}
-              accessibilityRole="radio"
-              accessibilityLabel={t('playerForm.colorOption', { number: index + 1 })}
-              accessibilityState={{ selected: option === color }}
-              onPress={() => setColor(option)}
-              style={styles.option}
-            >
-              <View style={[styles.color, { backgroundColor: option }]}>
-                {option === color && <Icon name="check" color="#1a1a1a" size={28} />}
-              </View>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      <Button label={t('common.save')} icon="check" onPress={submit} disabled={isSaving} />
-      {onDelete && (
-        <Button
-          label={t('playerForm.delete')}
-          icon="trash-can-outline"
-          variant="danger"
-          onPress={onDelete}
-        />
-      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 24 },
-  preview: { alignItems: 'center' },
+  content: { flexDirection: 'row', padding: 16, gap: 32 },
+  column: { flex: 1, gap: 16 },
+  appearance: { flex: 1.2, gap: 20 },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  name: { flex: 1 },
   section: { gap: 8 },
   input: { minHeight: 52, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, fontSize: 16 },
-  options: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
-  option: { width: '25%', alignItems: 'center' },
+  options: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  option: { width: '12%', alignItems: 'center' },
   color: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },

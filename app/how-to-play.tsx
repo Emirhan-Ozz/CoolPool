@@ -115,7 +115,7 @@ export default function HowToPlayScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16 },
+  content: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: 16, gap: 16 },
   section: { gap: 12 },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   tipIcon: {
