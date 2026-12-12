@@ -39,15 +39,15 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Maç geçmişi ve maç detayı (oyuncular, sonuç, süre, istatistik tablosu, açılan başarımlar, vuruş zaman çizelgesi)
 - Liderlik tablosu ve oyuncu profili (SQL toplama sorgularıyla 10 istatistik, galibiyet serileri, başarım rozetleri, son maçlar)
 - Ses ve titreşim: 6 ses efekti `scripts/generate-sounds.mjs` ile kod içinde sentezleniyor (dış ses dosyası yok); top, bant ve cep sesleri simülasyonun her karesindeki fizik olaylarından çalıyor, şiddet sese yansıyor; vuruş, cep, faul ve galibiyette titreşim; ayarlardan ikisi de kapatılabiliyor
+- Duraklat menüsü: devam et, maçı yeniden başlat, ana menü ve hızlı ayarlar (ses, titreşim, nişan yardımı); telefonun geri tuşu da menüyü açıyor, vuruş sürerken toplar duruyor
 
 ## Sıradakiler
 
-1. Oyun içi duraklat menüsü
-2. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
-3. Nasıl oynanır ekranı, görsel cilalama
-4. README, KAYNAKLAR.md, kod anlatım dosyası
-5. Galaxy S10 Plus üzerinde deneme
-6. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
+1. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
+2. Nasıl oynanır ekranı, görsel cilalama
+3. README, KAYNAKLAR.md, kod anlatım dosyası
+4. Galaxy S10 Plus üzerinde deneme
+5. Sunum dosyası: `20252425222_EmirhanÖz_Sunum.pptx`
 
 ## Karşılaşılan problemler ve çözümler
 
@@ -74,6 +74,7 @@ Sunumdaki "problemler ve çözümler" bölümü için.
 | Vuruş çizelgesinde faul halkası oyuncunun rengini kaybediyordu                   | Halkanın kenarı her zaman oyuncu rengi, faul yalnızca ikonla gösteriliyor                                                                                 |
 | Kırışta aynı karede onlarca top çarpışması üst üste ses çalıyordu                | Her karede her ses türünden yalnızca en şiddetlisi çalınıyor; top sesi için 4 oynatıcılık havuz var                                                       |
 | Ses dosyalarının lisansı ve kaynağı belirsiz olacaktı                            | Sesler, tohumlu rastgele sayı üreteciyle her seferinde aynı çıkan bir betikle üretildi                                                                    |
+| Vuruş sürerken menü açılınca toplar arkada hareket etmeye devam ediyordu         | Simülasyon döngüsü duraklatılınca zaman birikmiyor, toplar menü kapanana kadar yerinde kalıyor                                                            |
 
 ## Çalıştırma
 
