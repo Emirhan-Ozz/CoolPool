@@ -111,15 +111,20 @@ export function useMatch(
     ],
   );
 
-  const rematch = useCallback(() => {
-    const nextBreaker = opponentOf(breaker);
-    rerack();
-    setBreaker(nextBreaker);
-    setState(createMatch(nextBreaker));
-    setOutcome(null);
-    setHighlights(noHighlights());
-    setStartedAt(Date.now());
-  }, [breaker, rerack]);
+  const startMatch = useCallback(
+    (nextBreaker: PlayerIndex) => {
+      rerack();
+      setBreaker(nextBreaker);
+      setState(createMatch(nextBreaker));
+      setOutcome(null);
+      setHighlights(noHighlights());
+      setStartedAt(Date.now());
+    },
+    [rerack],
+  );
 
-  return { ...table, state, outcome, shoot, rematch };
+  const rematch = useCallback(() => startMatch(opponentOf(breaker)), [startMatch, breaker]);
+  const restart = useCallback(() => startMatch(breaker), [startMatch, breaker]);
+
+  return { ...table, state, outcome, shoot, rematch, restart };
 }

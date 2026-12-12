@@ -22,6 +22,7 @@ export function useTableSimulation() {
   const [initialBalls] = useState(() => createRack());
   const ballsRef = useRef(initialBalls);
   const frameRequest = useRef(0);
+  const paused = useRef(false);
   const frames = useSharedValue<BallFrame[]>(toFrames(initialBalls));
   const [balls, setBalls] = useState(() => cloneBalls(initialBalls));
   const [isMoving, setIsMoving] = useState(false);
@@ -59,6 +60,11 @@ export function useTableSimulation() {
       let pendingTime = 0;
 
       const advance = (now: number) => {
+        if (paused.current) {
+          lastTime = now;
+          frameRequest.current = requestAnimationFrame(advance);
+          return;
+        }
         if (lastTime !== null) pendingTime += Math.min((now - lastTime) / 1000, MAX_FRAME_SECONDS);
         lastTime = now;
         const frameEvents: PhysicsEvent[] = [];
@@ -86,6 +92,10 @@ export function useTableSimulation() {
     [frames, publish],
   );
 
+  const setPaused = useCallback((value: boolean) => {
+    paused.current = value;
+  }, []);
+
   const rerack = useCallback(() => {
     cancelAnimationFrame(frameRequest.current);
     ballsRef.current = createRack();
@@ -95,5 +105,5 @@ export function useTableSimulation() {
 
   useEffect(() => () => cancelAnimationFrame(frameRequest.current), []);
 
-  return { balls, frames, isMoving, shoot, placeBall, respotBall, rerack };
+  return { balls, frames, isMoving, shoot, placeBall, respotBall, rerack, setPaused };
 }
