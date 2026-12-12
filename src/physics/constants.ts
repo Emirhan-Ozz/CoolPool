@@ -14,7 +14,7 @@ export const CUSHION_RESTITUTION = 0.75;
 export const CUSHION_FRICTION = 0.2;
 
 export const MIN_SHOT_SPEED = 0.3;
-export const MAX_SHOT_SPEED = 7;
+export const MAX_SHOT_SPEED = 9;
 export const MAX_TIP_OFFSET = 0.5;
 
 export const TIME_STEP = 1 / 120;
