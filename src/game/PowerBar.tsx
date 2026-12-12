@@ -55,7 +55,7 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
           ]}
         />
       </View>
-      <AppText variant="label">{Math.round(power * 100)}%</AppText>
+      <AppText variant="label">{t('common.percent', { value: Math.round(power * 100) })}</AppText>
     </View>
   );
 }
