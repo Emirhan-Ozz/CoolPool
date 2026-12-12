@@ -1,5 +1,4 @@
 import { router, useIsFocused, useLocalSearchParams, usePreventRemove } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +12,6 @@ import type { MatchAchievement } from '@/db/repositories/achievementRepository';
 import type { FinishedMatch } from '@/db/repositories/matchRepository';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
-import { useLandscape } from '@/game/useLandscape';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { MatchPlayers } from '@/match/finishedMatch';
 import { MatchOverDialog } from '@/match/MatchOverDialog';
@@ -182,7 +180,6 @@ function Match({ players }: { players: MatchPlayers }) {
       edges={['left', 'right', 'bottom']}
       style={[styles.screen, { backgroundColor: theme.background }]}
     >
-      <StatusBar hidden />
       <View style={styles.sidePanel}>
         <PauseButton onPress={openPause} />
         {players.map((player, index) => (
@@ -274,7 +271,6 @@ function PlayersMissing() {
 }
 
 export default function GameScreen() {
-  useLandscape();
   const { player1, player2 } = useLocalSearchParams<{ player1?: string; player2?: string }>();
   const { players: repository } = useRepositories();
   const [players, setPlayers] = useState<MatchPlayers | 'missing' | null>(null);

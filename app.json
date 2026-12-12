@@ -3,7 +3,7 @@
     "name": "CoolPool",
     "slug": "CoolPool",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0a0a14",

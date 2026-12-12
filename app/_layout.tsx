@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -8,6 +9,7 @@ import { SettingsProvider } from '@/settings/SettingsProvider';
 import { useTheme } from '@/theme/useTheme';
 
 SplashScreen.preventAutoHideAsync();
+ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => undefined);
 
 function Navigator() {
   const theme = useTheme();
@@ -31,7 +33,7 @@ export default function RootLayout() {
   return (
     <DatabaseProvider>
       <SettingsProvider>
-        <StatusBar style="light" />
+        <StatusBar hidden />
         <Navigator />
       </SettingsProvider>
     </DatabaseProvider>
