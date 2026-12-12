@@ -44,7 +44,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "sounds": "node scripts/generate-sounds.mjs"
   },
   "private": true,
   "overrides": {
