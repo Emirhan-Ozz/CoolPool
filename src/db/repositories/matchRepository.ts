@@ -1,8 +1,8 @@
+import type { BallGroup, FoulType, WinReason } from '@/rules/eightBall';
+
 import type { Database } from '../database';
 
-export type WinReason = 'eight_potted' | 'eight_early' | 'eight_scratch';
-export type BallGroup = 'solid' | 'stripe';
-export type FoulType = 'scratch' | 'wrong_ball' | 'no_contact' | 'no_rail';
+export type { BallGroup, FoulType, WinReason };
 
 export type MatchPlayerStats = {
   playerId: number;
