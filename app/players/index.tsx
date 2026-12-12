@@ -19,8 +19,8 @@ function PlayerRow({ player }: { player: Player }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('players.edit', { name: player.name })}
-      onPress={() => router.push(`/players/${player.id}`)}
+      accessibilityLabel={t('players.open', { name: player.name })}
+      onPress={() => router.push(`/profile/${player.id}`)}
       style={({ pressed }) => [
         styles.row,
         {
@@ -33,7 +33,7 @@ function PlayerRow({ player }: { player: Player }) {
       <AppText variant="label" style={styles.name}>
         {player.name}
       </AppText>
-      <Icon name="pencil" size={20} color={theme.muted} />
+      <Icon name="chevron-right" size={22} color={theme.muted} />
     </Pressable>
   );
 }

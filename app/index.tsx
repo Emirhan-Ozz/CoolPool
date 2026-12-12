@@ -34,6 +34,18 @@ export default function MenuScreen() {
             onPress={() => router.push('/match/new')}
           />
           <Button
+            label={t('menu.history')}
+            icon="history"
+            variant="secondary"
+            onPress={() => router.push('/history')}
+          />
+          <Button
+            label={t('menu.leaderboard')}
+            icon="podium"
+            variant="secondary"
+            onPress={() => router.push('/leaderboard')}
+          />
+          <Button
             label={t('menu.players')}
             icon="account-group"
             variant="secondary"
