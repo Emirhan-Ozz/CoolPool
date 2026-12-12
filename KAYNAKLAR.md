@@ -19,7 +19,7 @@ Sürümler `package.json` ve `package-lock.json` dosyalarındaki sürümlerdir. 
 | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/)                               | 58.0.18 | MIT    | Lokal SQLite veritabanı                                                     |
 | [expo-audio](https://docs.expo.dev/versions/latest/sdk/audio/)                                 | 58.0.12 | MIT    | Ses efektlerinin çalınması                                                  |
 | [expo-haptics](https://docs.expo.dev/versions/latest/sdk/haptics/)                             | 58.0.8  | MIT    | Titreşim                                                                    |
-| [expo-screen-orientation](https://docs.expo.dev/versions/latest/sdk/screen-orientation/)       | 58.0.4  | MIT    | Oyun ekranını yataya, menüleri dikeye kilitleme                             |
+| [expo-screen-orientation](https://docs.expo.dev/versions/latest/sdk/screen-orientation/)       | 58.0.4  | MIT    | Uygulamayı yatay yöne kilitleme                                             |
 | [expo-localization](https://docs.expo.dev/versions/latest/sdk/localization/)                   | 58.0.5  | MIT    | İlk açılışta telefonun dilini okuma                                         |
 | [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/)             | 58.0.4  | MIT    | Ekran arka planlarındaki gradyan                                            |
 | [expo-splash-screen](https://docs.expo.dev/versions/latest/sdk/splash-screen/)                 | 58.0.15 | MIT    | Açılış ekranı                                                               |

@@ -47,6 +47,8 @@ Fizik ve kural motoru React, ekran ya da veritabanı bilmiyor. Bu iki bilgiyi sa
 
 1. **`DatabaseProvider`** (`src/db/DatabaseProvider.tsx`): expo-sqlite'ın `SQLiteProvider` bileşeniyle `coolpool.db` dosyasını açıyor. Açılırken `initializeDatabase` çalışıyor (bkz. [8](#8-veritabanı-srcdb)). Sonra repository'leri oluşturup React context ile alttaki tüm ekranlara veriyor.
 2. **`SettingsProvider`** (`src/settings/SettingsProvider.tsx`): Ayarları veritabanından bir kez okuyor. Ayarlar gelene kadar hiçbir şey çizmiyor; böylece uygulama bir an yanlış tema ya da yanlış dille görünmüyor.
+   Uygulama baştan sona yatay çalışıyor. `app.json` içindeki `"orientation": "landscape"` ayarı Android'e bunu bildiriyor. `_layout.tsx` de açılışta `ScreenOrientation.lockAsync(LANDSCAPE)` ile ekranı yataya kilitliyor; Expo Go gibi ayarı kendisi uygulamayan ortamlarda da aynı sonuç alınıyor. Ekranlar arasında geçerken telefon hiç dönmüyor. Durum çubuğu da tüm uygulamada gizli, çünkü yatayda dikey alan dar.
+
 3. **`Navigator`**: expo-router'ın `Stack` bileşeni. Başlık çubuğu yok, her ekran kendi başlığını çiziyor. Arka plan rengi temadan geliyor. Açılış ekranı (`expo-splash-screen`) burada gizleniyor.
 
 ## 3. Fizik motoru: `src/physics`
@@ -249,10 +251,6 @@ Fizik motorunu ekrana bağlayan React hook'u.
   - Bırakınca vuruş yapılıyor.
   - Güç %3'ün altındaysa vuruş iptal ediliyor; parmağı en üste geri götürüp bırakmak bu yüzden vazgeçmek demek.
 - **Falso seçici:** Dokunulan nokta dairenin merkezine göre −1 ile 1 arasında bir yatay ve dikey değere çevriliyor. Daire dışına taşan dokunuşlar dairenin kenarına çekiliyor.
-
-### `useLandscape.ts`
-
-Oyun ekranı odaktayken ekranı yataya, odaktan çıkınca dikeye kilitliyor. `useFocusEffect` kullanıldığı için oyundan "Nasıl oynanır" ekranına geçince ekran dikey oluyor, geri dönünce yine yatay.
 
 ## 6. Çizim: `src/render`
 

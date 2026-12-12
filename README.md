@@ -9,19 +9,23 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ana-menu.png" alt="Ana menü" width="24%">
-  <img src="docs/screenshots/mac-detayi.png" alt="Maç detayı" width="24%">
-  <img src="docs/screenshots/oyuncu-profili.png" alt="Oyuncu profili" width="24%">
-  <img src="docs/screenshots/liderlik.png" alt="Liderlik tablosu" width="24%">
-</p>
-
-<p align="center">
+  <img src="docs/screenshots/ana-menu.png" alt="Ana menü" width="49%">
   <img src="docs/screenshots/duraklat.png" alt="Duraklat menüsü" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/nasil-oynanir.png" alt="Nasıl oynanır ekranı" width="24%">
-  <img src="docs/screenshots/ayarlar.png" alt="Ayarlar ekranı" width="24%">
+  <img src="docs/screenshots/mac-detayi.png" alt="Maç detayı" width="49%">
+  <img src="docs/screenshots/oyuncu-profili.png" alt="Oyuncu profili" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/liderlik.png" alt="Liderlik tablosu" width="49%">
+  <img src="docs/screenshots/nasil-oynanir.png" alt="Nasıl oynanır ekranı" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ayarlar.png" alt="Ayarlar ekranı" width="49%">
+  <img src="docs/screenshots/oyuncu-ekle.png" alt="Oyuncu ekleme formu" width="49%">
 </p>
 
 ## Özellikler
@@ -51,7 +55,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 | Topların her karede hareketi | react-native-reanimated (shared value)                  |
 | Veritabanı                   | expo-sqlite (lokal SQLite)                              |
 | Ses ve titreşim              | expo-audio, expo-haptics                                |
-| Ekran yönü                   | expo-screen-orientation (oyun yatay, menüler dikey)     |
+| Ekran yönü                   | expo-screen-orientation (tüm uygulama yatay)            |
 | Cihaz dili                   | expo-localization                                       |
 | İkonlar                      | @expo/vector-icons (Material Community Icons)           |
 | Test                         | Jest (jest-expo), Node'un yerleşik `node:sqlite` modülü |
@@ -99,7 +103,7 @@ npx expo start --localhost
 CoolPool/
 ├── app/                    Ekranlar (expo-router: her dosya bir ekran)
 │   ├── index.tsx           Ana menü
-│   ├── game.tsx            Oyun ekranı (yatay)
+│   ├── game.tsx            Oyun ekranı
 │   ├── match/new.tsx       Oyuncu seçimi
 │   ├── players/            Oyuncu listesi, ekleme, düzenleme
 │   ├── profile/[id].tsx    Oyuncu profili
