@@ -34,11 +34,15 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Yatay oyun ekranı: Skia masa, toplar, isteka, nişan çizgisi, güç çubuğu, falso seçici
 - 8 top kural motoru (`src/rules`): açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, oyuncu istatistikleri
 - Maç akışı: oyuncu seçimi ve kırış sırası, sıra ve grup gösteren oyuncu panelleri, beyaz topu sürükleyerek yerleştirme, maç sonunda veritabanına kayıt, rövanş, maçtan çıkış onayı
+- Başarımlar (`src/achievements`): 8 başarımın kuralları; vuruş anındaki falso ve fizik olaylarından geri çekme, banttan 8 ve masa temizleme tespiti; maç kaydından sonra seri ve maç sayısı veritabanından okunarak açılıyor
+- Maç sonu özeti: kazanan, iki oyuncunun maç istatistikleri, o maçta açılan başarımlar
+- Maç geçmişi ve maç detayı (oyuncular, sonuç, süre, istatistik tablosu, açılan başarımlar, vuruş zaman çizelgesi)
+- Liderlik tablosu ve oyuncu profili (SQL toplama sorgularıyla 10 istatistik, galibiyet serileri, başarım rozetleri, son maçlar)
 
 ## Sıradakiler
 
 1. Ses efektleri ve titreşim
-2. Maç sonu özeti, başarımların açılması, maç geçmişi ve detayı, istatistikler, liderlik, başarımlar ekranları
+2. Oyun içi duraklat menüsü
 3. Görseller: uygulama ikonu, açılış ekranı, avatarlar, tema arka planları, rozetler
 4. Nasıl oynanır ekranı, görsel cilalama
 5. README, KAYNAKLAR.md, kod anlatım dosyası
@@ -65,6 +69,9 @@ Sunumdaki "problemler ve çözümler" bölümü için.
 | Maçtan çık onayına basınca aynı onay penceresi tekrar açılıyordu                 | `usePreventRemove` engeli önce kapatılıyor, ardından engellenen geri gitme `repeat()` ile tekrarlanıyor                                                   |
 | Beyaz top cebin ağzına yerleştirilebiliyordu                                     | Yerleştirmede her cebe en az cep yarıçapı + top yarıçapı mesafe şartı eklendi                                                                             |
 | React Compiler lint kuralı: effect içinde doğrudan setState                      | Oyuncular yüklenirken durum sadece veritabanı sorgusunun sonucunda güncelleniyor                                                                          |
+| İngilizce metinlerde "1 wins", "1 fouls" gibi tekil/çoğul hataları               | Metin kalıpları sayıdan bağımsız yazıldı ("Won 1 of 1", "Avg fouls 1")                                                                                    |
+| Yüzde işareti İngilizcede sayının önünde çıkıyordu                               | Yüzde biçimi çeviri dosyasına taşındı (TR "%100", EN "100%")                                                                                              |
+| Vuruş çizelgesinde faul halkası oyuncunun rengini kaybediyordu                   | Halkanın kenarı her zaman oyuncu rengi, faul yalnızca ikonla gösteriliyor                                                                                 |
 
 ## Çalıştırma
 
