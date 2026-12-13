@@ -175,8 +175,10 @@ Her alt adımda sırasıyla:
 `predictShot(balls, aim)` nişan çizgisinin nereye gideceğini hesaplıyor:
 
 1. **İlk değilecek top:** Beyaz topun merkezinden çıkan ışın, her topun etrafındaki 2R yarıçaplı daireyle kesiştiriliyor (ikinci derece denklem). En yakın kesişim, beyaz topun hedef topa değeceği andaki konum, yani **hayalet top**.
-2. **Bant:** Işın masa kenarına kadar `R/4` adımlarla ilerletiliyor. Engele çarpınca 12 kez ikiye bölünerek (ikili arama) kesin nokta bulunuyor.
+2. **Bant:** Işın masa kenarına kadar ilerletiliyor. Her noktada `tableClearance` (`table.ts`) topun en yakın banda ya da cebe değmeden gidebileceği mesafeyi veriyor. Işın bu kadar ileri atlıyor; mesafe `R/4`ten kısaysa yine `R/4` ilerliyor ve o noktanın engelli olup olmadığına bakıyor. Engele çarpınca 12 kez ikiye bölünerek (ikili arama) kesin nokta bulunuyor. Masanın ortasında ışın birkaç atlamada bandın yakınına geliyor; eskiden her nişanda yüzlerce `R/4` adımı atılıyordu. Ölçümde tahmin süresi nişan başına 11 ms'den 0,4 ms'ye indi.
 3. **Yönler:** Hedef top, iki merkezi birleştiren doğru boyunca gidiyor. Beyaz top ise bu doğruya dik yönde ayrılıyor; bu, falsosuz vuruşlardaki "90 derece kuralı".
+
+`predictShot`, `table.ts` içindeki engel fonksiyonları ve `vector.ts` içindeki yardımcılar `'worklet'` satırıyla başlıyor. Bu satır, Reanimated'ın aynı fonksiyonu UI thread'inde de çalıştırabilmesini sağlıyor; nişan çizgisi bu sayede parmağı React'e uğramadan izliyor (bkz. [6](#6-çizim-srcrender)). Normal JavaScript'te ve testlerde fonksiyonlar aynen çalışıyor.
 
 ## 4. Kural motoru: `src/rules`
 
@@ -246,22 +248,29 @@ Fizik motorunu ekrana bağlayan React hook'u.
   - Topların konumları her karede React state'ine yazılmıyor, yoksa ekran saniyede 60 kez baştan hesaplanırdı.
   - Bunun yerine konumlar bir Reanimated `shared value`'ya (`frames`) yazılıyor. Skia bileşenleri bu değeri doğrudan okuyor.
   - React state'i (`balls`) sadece toplar durunca güncelleniyor (`publish`).
+- **Topların dönüşü:** Her topun bir yönelimi var (`ballOrientation.ts`): topun kendi üç ekseninin ekrandaki yönü. Her fizik adımında top, fizikteki açısal hızı (`spin`) kadar döndürülüyor: dönme ekseni açısal hızın yönü, açı hızın büyüklüğü çarpı adım süresi; döndürme Rodrigues formülüyle yapılıyor. Kayan top falsosu kadar, yuvarlanan top ise ilerlediği mesafenin yarıçapa bölümü kadar dönüyor; yan falso da topu kendi etrafında çeviriyor. Küçük yuvarlama hataları birikip eksenleri bozmasın diye her adımdan sonra eksenler yeniden birim uzunluğa ve birbirine dik hâle getiriliyor (Gram–Schmidt). Yönelim de konumla birlikte `frames` içinde Skia'ya gidiyor.
 - **Olaylar:** Her karede olan fizik olayları `onFrame` ile anında dışarı veriliyor; sesler buradan çalıyor. Toplar durunca tüm vuruşun olay listesi `onFinished` ile veriliyor; kural motoru bunu kullanıyor.
 - **Duraklatma:** `setPaused(true)` olunca döngü çalışmaya devam ediyor ama süre biriktirmiyor. Menü kapanınca toplar kaldıkları yerden devam ediyor.
 - **Cebe düşme:** Fizikte top cebe girdiği anda masadan kalkıyor. Ekranda ise 0,2 saniye boyunca son görüldüğü yerden cebin ortasına kayıyor, küçülüyor ve soluyor. Bunun için her topun karesinde 0 (masada) ile 1 (cepte) arasında bir `sink` değeri var. Vuruş, son top cebe tamamen düşmeden bitmiş sayılmıyor.
 - **Diğer:** `placeBall`, `respotBall` ve `rerack` beyaz topu taşımak, 8'i yerine koymak ve yeni raf kurmak için.
 
-### `PowerBar.tsx`, `SpinPicker.tsx`
+### `PowerBar.tsx`, `SpinPicker.tsx`, `FineAim.tsx`
 
 - **Güç çubuğu:**
   - Parmağın aşağı çekildiği mesafe çubuğun yüksekliğine bölünüp 0–1 arası güce çevriliyor.
   - Bırakınca vuruş yapılıyor.
   - Güç %3'ün altındaysa vuruş iptal ediliyor; parmağı en üste geri götürüp bırakmak bu yüzden vazgeçmek demek.
 - **Falso seçici:** Dokunulan nokta dairenin merkezine göre −1 ile 1 arasında bir yatay ve dikey değere çevriliyor. Daire dışına taşan dokunuşlar dairenin kenarına çekiliyor.
+- **İnce ayar:** Parmakla masaya dokunarak tam açıyı tutturmak zor; bu ped nişanı az az çeviriyor. Parmak sağa ya da sola kaydıkça her nokta için 0,1° (10 noktada 1°) dönüyor; 4 noktadan az kayan bir dokunuş ise pedin hangi yarısına dokunulduysa o yöne 0,25° çeviriyor. Ekran okuyucuyla da artırılıp azaltılabiliyor.
 
 ## 6. Çizim: `src/render`
 
-Tüm masa tek bir Skia `Canvas` içinde çiziliyor (`PoolTable.tsx`). Skia, GPU ile çizen bir 2D grafik kütüphanesi; Chrome ve Android de aynı motoru kullanıyor.
+Masa üst üste iki Skia `Canvas` ile çiziliyor (`PoolTable.tsx`). Skia, GPU ile çizen bir 2D grafik kütüphanesi; Chrome ve Android de aynı motoru kullanıyor.
+
+- **Alttaki tuval** çuhayı, bantları ve topları çiziyor. `memo` ile sarıldığı için sadece vuruş bitince yeniden kaydediliyor.
+- **Üstteki tuval** nişan çizgisini, isteka ve beyaz top halkasını çiziyor. Dokunuşları almıyor (`pointerEvents="none"`).
+
+Ayırmanın nedeni ölçüldü: tek tuvalde nişan her değiştiğinde Skia bütün masayı ve 16 topu yeniden kaydediyordu; emülatörde parmak her kıpırdadığında ekranın güncellenmesi 41 ms sürüyordu (saniyede 24 kare). Şimdi nişan React'i hiç çalıştırmıyor (aşağıda `AimGuide`).
 
 - **`tableLayout.ts`:**
   - Masayı (bantlar dahil) eldeki alana sığdıracak ölçeği buluyor.
@@ -272,11 +281,13 @@ Tüm masa tek bir Skia `Canvas` içinde çiziliyor (`PoolTable.tsx`). Skia, GPU 
   - Neon temada bantların etrafına bulanıklık maskesiyle (`BlurMask`) ışıma ekleniyor.
   - Beyaz top çizginin gerisine konacaksa o alan vurgulanıyor.
 - **`BallSprite.tsx`:**
-  - Her top bir gölge, bir gövde (çizgili toplarda ortası renkli bant), bir numara dairesi ve bir parlama noktasıyla çiziliyor.
+  - Her top bir gölge, bir gövde, numara ve bir parlama noktasıyla çiziliyor.
+  - Gövde küçük bir shader (Skia'nın `RuntimeEffect`i, SkSL dilinde): topun dairesindeki her piksel için kürenin o noktası bulunuyor, topun yönelimine göre topun kendi eksenlerine çevriliyor. Çizgili toplarda renk, topun y eksenine göre yüksekliği 0,55'ten küçük olan bantta; numara daireleri topun z ekseninin iki ucunda. Böylece top dönünce bant eğiliyor, numara dairesi kenara kayıp basıklaşıyor ve topun öbür yüzüne geçiyor. Kenarlar, eksenin ekranda ne hızlı değiştiği hesaplanarak yaklaşık bir nokta genişliğinde yumuşatılıyor; kenarda bulanıklık ya da tırtık olmuyor.
+  - Numara metni iki kez (topun iki yüzü için) çiziliyor. Metnin düz hâlini küre yüzeyine yansıtan 2×2 matris, Skia'ya "döndür, ölçekle, döndür" dönüşümleri olarak veriliyor (2×2 tekil değer ayrışımının kapalı formülü). Numara kenara yaklaştıkça soluyor, arkaya geçince görünmüyor.
   - Konum `useDerivedValue` ile doğrudan `frames` shared value'sundan okunuyor; top hareket ederken React hiç çalışmıyor. Cebe düşerken `sink` değerine göre küçülüp soluyor.
   - Neon temada her topun etrafında kendi renginde hafif bir ışıma var (`BlurMask`, `outer` stili sadece topun dışını boyuyor).
-- **`AimGuide.tsx`:** Beyazdan hayalet topa kesikli çizgi ve hayalet topun dairesi çiziliyor. Nişan yardımı açıksa hedef topun ve beyaz topun gideceği yönler de ekleniyor.
-- **`CueStick.tsx`:** İsteka nişan yönünün tersinde duruyor; güç arttıkça geri çekiliyor. Renk geçişleri ahşap görünümü veriyor.
+- **`AimGuide.tsx`:** Beyazdan hayalet topa kesikli çizgi ve hayalet topun dairesi çiziliyor. Nişan yardımı açıksa hedef topun ve beyaz topun gideceği yönler de ekleniyor. Nişan yönü bir shared value; `predictShot` ve tüm çizgi uçları `useDerivedValue` ile UI thread'inde hesaplanıyor. Hedef yoksa çizgiler kaldırılmıyor, saydam yapılıyor; böylece çizimin yapısı hiç değişmiyor.
+- **`CueStick.tsx`:** İsteka nişan yönünün tersinde duruyor; güç arttıkça geri çekiliyor. Renk geçişleri ahşap görünümü veriyor. Uçları da nişan shared value'sundan türetiliyor.
 - **`ballColors.ts`, `MiniBall.tsx`:** Top renkleri ve oyuncu panelinde ve "Nasıl oynanır" ekranında kullanılan küçük top gösterimi.
 
 ## 7. Maç akışı: `src/match` ve `app/game.tsx`
@@ -299,10 +310,13 @@ Masayı (`useTableSimulation`), kural motorunu ve sesleri birleştiren hook. Bir
 
 Oyun ekranı. Önemli parçaları:
 
+- **Düzen:** Masa ortada, mümkün olan en büyük boyutta. Sol sütunda duraklat düğmesi, iki oyuncu paneli ve en altta falso seçici; sağ sütunda güç çubuğu ve en altta ince ayar pedi var.
 - **Dokunma:** React Native'in responder sistemi kullanılıyor. Dokunuşun başında karar veriliyor:
   - Top eldeyse ve parmak beyaz topun yakınındaysa, parmak beyaz topu taşıyor.
   - Değilse nişan alınıyor: isteka dokunulan noktaya döner.
-- **Geri tuşu:** `usePreventRemove` telefonun geri tuşunu ve geri kaydırmayı yakalıyor. Maç sürerken ekrandan çıkmak yerine duraklat menüsü açılıyor. Menüden "Ana menü" seçilirse engellenen geri gitme `repeat()` ile tekrarlanıyor.
+- **Nişan bir shared value:** `aim` React state'i değil, `useSharedValue`. Parmak, ince ayar ve bilgisayar nişanı `aim.set(...)` ile değiştiriyor; vuruş anında `aim.get()` okunuyor. Nişan değişince React hiçbir bileşeni yeniden çizmiyor, sadece üstteki Skia tuvali UI thread'inde güncelleniyor.
+- **Geri tuşu:** `usePreventRemove` telefonun geri tuşunu ve geri kaydırmayı yakalıyor. Maç sürerken ekrandan çıkmak yerine duraklat menüsü açılıyor.
+- **Ana menü:** Duraklat menüsündeki ve maç sonu penceresindeki "Ana menü" `router.dismissTo('/')` ile yığındaki ekranları kapatıp doğrudan ana ekrana dönüyor; maçı açan seviye seçimi ya da oyuncu seçimi ekranına uğramıyor.
 - **Bilgisayarın sırası:** Ekran adresinde `level` varsa maç bilgisayara karşı oynanıyor; ikinci oyuncu bilgisayar. Sıra bilgisayara geçince bir effect sırayla şunları yapıyor:
   1. 700 ms bekliyor (düşünme süresi), sonra `planCpuShot` ile atışı seçiyor. Top eldeyse beyazı seçtiği yere koyuyor.
   2. Nişan çizgisini ve güç çubuğunu bu atışa göre gösteriyor, 900 ms bekliyor; oyuncu bilgisayarın neyi hedeflediğini görebiliyor.
@@ -320,7 +334,7 @@ Oyun ekranı. Önemli parçaları:
 
 - **`MatchOverDialog.tsx`:** kazanan, kazanma nedeni, istatistik tablosu ve açılan başarımlar; rövanş ve çıkış düğmeleri.
 - **`PauseMenu.tsx`:** devam et, yeniden başlat, ana menü, hızlı ayarlar ve "Nasıl oynanır".
-- **`PlayerPanel.tsx`:** sıranın kimde olduğu, oyuncunun grubu ve grubunda kalan toplar.
+- **`PlayerPanel.tsx`:** sıranın kimde olduğu, oyuncunun grubu ve grubunda kalan toplar. Masaya yer kalsın diye küçük tutuldu; `memo` ile sarıldığı için sadece sıra ya da toplar değişince yeniden çiziliyor.
 - **`MatchStatsTable.tsx`, `ShotTimeline.tsx`, `MatchSummaryRow.tsx`:** maç sonu ve maç geçmişi ekranlarında ortak kullanılan bileşenler.
 - **`matchMessages.ts`:** vuruş sonucuna göre ekranın altında çıkan mesaj ("Faul: beyaz top cebe girdi" gibi).
 
@@ -447,19 +461,19 @@ Başarımlar iki tür bilgiye dayanıyor:
 
 expo-router dosya tabanlı çalışıyor: `app/` içindeki her dosya bir ekran, dosya yolu ekranın adresi. Köşeli parantezli dosyalar (`[id].tsx`) parametre alıyor.
 
-| Dosya                                                      | Ekran                                                                                                                                                    |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.tsx`                                                | Ana menü: ortada logo, altında "Bilgisayara karşı" ve "İki kişilik" düğmeleri, tek sıra hâlinde beş kısayol kutusu (`MenuTile`); sağ üstte hesap düğmesi |
-| `account.tsx`                                              | Giriş yap ve kayıt ol sekmeleri; giriş yapılmışsa hesap kartı, "Bilgisayara karşı oyna" ve "Çıkış yap"                                                   |
-| `cpu.tsx`                                                  | Bilgisayara karşı: giriş yapılmamışsa hesap ekranına yönlendiren boş durum; yapılmışsa 1–10 seviye seçici ve seviyenin kısa açıklaması                   |
-| `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                                                                                                           |
-| `game.tsx`                                                 | Oyun                                                                                                                                                     |
-| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                                                                                                                        |
-| `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar                                                                                           |
-| `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                                                                                                                |
-| `leaderboard.tsx`                                          | Liderlik tablosu: "İki kişilik" ve "Bilgisayara karşı" sekmeleri; ikincisinde her seviye için ayrı tablo                                                 |
-| `how-to-play.tsx`                                          | Nasıl oynanır                                                                                                                                            |
-| `settings.tsx`                                             | Tema, dil, oyun ayarları, verileri silme                                                                                                                 |
+| Dosya                                                      | Ekran                                                                                                                                                      |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.tsx`                                                | Ana menü: arka plandaki neon çizginin üstünde logo, altında "Bilgisayara karşı" ve "İki kişilik" düğmeleri ile beş kısayol kutusu; sol üstte hesap düğmesi |
+| `account.tsx`                                              | Giriş yap ve kayıt ol sekmeleri; giriş yapılmışsa hesap kartı, "Bilgisayara karşı oyna" ve "Çıkış yap"                                                     |
+| `cpu.tsx`                                                  | Bilgisayara karşı: giriş yapılmamışsa hesap ekranına yönlendiren boş durum; yapılmışsa 1–10 seviye seçici ve seviyenin kısa açıklaması                     |
+| `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                                                                                                             |
+| `game.tsx`                                                 | Oyun                                                                                                                                                       |
+| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                                                                                                                          |
+| `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar                                                                                             |
+| `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                                                                                                                  |
+| `leaderboard.tsx`                                          | Liderlik tablosu: "İki kişilik" ve "Bilgisayara karşı" sekmeleri; ikincisinde her seviye için ayrı tablo                                                   |
+| `how-to-play.tsx`                                          | Nasıl oynanır                                                                                                                                              |
+| `settings.tsx`                                             | Tema, dil, oyun ayarları, verileri silme                                                                                                                   |
 
 Ortak bileşenler `src/components` içinde:
 
@@ -470,7 +484,7 @@ Ortak bileşenler `src/components` içinde:
 
 ## 13. Testler
 
-Testler Jest ile, `npm test` komutuyla çalışıyor. 17 dosyada 102 test var.
+Testler Jest ile, `npm test` komutuyla çalışıyor. 18 dosyada 107 test var.
 
 - **Fizik** (`physics/__tests__`):
   - top önce kayar, yuvarlanmaya geçince hızının 5/7'sini korur;
@@ -481,7 +495,8 @@ Testler Jest ile, `npm test` komutuyla çalışıyor. 17 dosyada 102 test var.
   - bantta yan falso yönü değiştirir, sert vuruşta hiçbir top masadan çıkmaz;
   - toplar köşe ve orta ceplere girer, bant boyunca yuvarlanan top orta cebe düşmez;
   - aynı vuruş her zaman aynı sonucu verir;
-  - nişan tahmini doğru topu ve hayalet topu bulur.
+  - nişan tahmini doğru topu ve hayalet topu bulur;
+  - nişan çizgisi 120 farklı yönde, 0,5 mm adımlı yavaş bir aramanın bulduğu yerde durur.
 - **Kurallar** (`rules/__tests__`):
   - her faul türü;
   - grup atama;
@@ -506,6 +521,7 @@ Testler Jest ile, `npm test` komutuyla çalışıyor. 17 dosyada 102 test var.
   - atış yoksa güvenli oyun;
   - 60 rastgele masada seviye 10'un seviye 1'den daha çok top sokup daha az faul yapması.
 - **Şifre** (`account/password.test.ts`): doğru şifrenin kabulü, yanlış şifrenin ve farklı tuzun reddi.
+- **Topların dönüşü** (`render/ballOrientation.test.ts`): sağa çeyrek tur yuvarlanan topta öne bakan numaranın gidiş yönüne dönmesi; bir çevre boyu yuvarlanınca tam tur; 5000 adım sonra eksenlerin hâlâ birim uzunlukta ve dik olması; duran topun dönmemesi.
 - **Diğerleri:** başarım kuralları, maç kaydı ve başarım açma, ses seçimi, ayarların okunması, çeviri, biçimlendirme, raf dizilimi.
 
 ## 14. Ses ve görsel üreten betikler
@@ -549,7 +565,7 @@ Her dosya ayrı bir sahne olarak render ediliyor:
 **Ana ekran görselleri** (`assets/menu/`) her tema için ayrı render ediliyor; renkler `themes.ts` ile aynı:
 
 - **Arka plan** (`background-<tema>.jpg`, 1600×720): Parlak, koyu bir zemin; arkada tema renginde yatay bir neon şerit ve zemindeki yansıması; iki yanda dağınık bilardo topları. Düz toplar tek renk, çizgili toplarda renk kürenin ortasındaki bir bantta (kürenin kendi koordinatında yükseklik belli bir değerin altındaysa renkli, üstündeyse beyaz). Ortası boş bırakıldı; yazılar ve düğmeler oraya geliyor. Arkadaki renkli ışık kameraya ve yansımalara görünmüyor, sadece topları aydınlatıyor. Dosya küçük olsun diye JPEG.
-- **Logo** (`logo-<tema>.png`, 384×384, saydam): İkondaki gibi neon raf içinde 8 topu, önden. Saydam bir resimde ışıma kaybolacağı için iki kez render ediliyor: siyah zeminde ışımalı hâli ve saydam zeminde nesnelerin kapladığı alan. Saydamlık, nesnelerin alanı ile ışımanın parlaklığından büyük olanı; renk de bu saydamlığa bölünerek geri kazanılıyor. Işıma resmin kenarlarına doğru sönüyor, böylece logonun çevresinde kare bir iz kalmıyor.
+- **Logo** (`logo-<tema>.png`, 384×384, saydam): İkondaki gibi neon raf içinde 8 topu, önden; top rafın tam ortasında (ikonda biraz aşağıda). Saydam bir resimde ışıma kaybolacağı için iki kez render ediliyor: siyah zeminde ışımalı hâli ve saydam zeminde nesnelerin kapladığı alan. Saydamlık, nesnelerin alanı ile ışımanın parlaklığından büyük olanı; renk de bu saydamlığa bölünerek geri kazanılıyor. Işıma resmin kenarlarına doğru sönüyor, böylece logonun çevresinde kare bir iz kalmıyor.
 
 Ekranda `src/theme/menuArt.ts` her tema için bu iki dosyayı veriyor. `Screen` bileşeninin isteğe bağlı `background` özelliği resmi ekranın tamamına yayıyor; ana menü seçili temanın arka planını ve logosunu kullanıyor.
 
@@ -603,6 +619,12 @@ Adım ekran yenilemesine bağlı olsaydı, 60 Hz ve 120 Hz telefonlarda aynı vu
 
 **Toplar neden React state'iyle değil Reanimated ile hareket ediyor?**
 React state'i her değiştiğinde bileşenler yeniden hesaplanıyor. Saniyede 60–120 kez 16 top için bunu yapmak takılmaya yol açardı. Shared value'ya yazılan konumları Skia doğrudan okuyor ve React hiç çalışmıyor.
+
+**Toplar nasıl dönüyor gibi görünüyor?**
+Fizik her topun açısal hızını zaten hesaplıyor. Ekran bu hızla topun yönelimini her adımda döndürüyor; bir shader da her pikselde kürenin o noktasının topun kendi koordinatında nereye düştüğüne bakıp bant ve numara dairesini oraya boyuyor. Hazır bir 3B model yok; yuvarlanma, kayma ve yan falso fizikten geldiği için görüntü fizikle birebir uyumlu (bkz. [5](#5-simülasyon-döngüsü-ve-kontroller-srcgame) ve [6](#6-çizim-srcrender)).
+
+**Nişan alırken takılma nasıl giderildi?**
+Önce ölçüldü: emülatörde parmağın her hareketi 41 ms sürüyordu. Bunun 11 ms'i nişan tahmininin bandı küçük adımlarla aramasıydı; kalanı React'in ekranı ve Skia'nın bütün masayı yeniden kaydetmesiydi. Tahmin, bandın uzaklığına göre büyük atlamalarla 0,4 ms'ye indi; nişan yönü shared value'ya taşındı ve nişan ayrı bir tuvalde UI thread'inde çiziliyor. Artık parmak hareket ederken React hiç çalışmıyor.
 
 **Bir topun diğerinin içinden geçmesi nasıl önleniyor?**
 Her adımda en hızlı topa göre alt adım sayısı hesaplanıyor; hiçbir top bir alt adımda yarıçapının %40'ından fazla ilerlemiyor.

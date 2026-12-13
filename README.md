@@ -42,6 +42,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 
 - **Gerçekçi fizik:** kayma ve yuvarlanma sürtünmesi, üst, alt ve yan falso, top-top ve bant çarpışmaları, cepler. Fizik sabit zaman adımıyla ilerlediği için aynı vuruş her cihazda aynı sonucu veriyor.
 - **8 top kuralları:** açık masa, grup atama, 4 faul türü (beyaz cebe, temas yok, yanlış top, bant yok), top elde, 8 numarayla kazanma ve kaybetme. Kurallar WPA kurallarını temel alıyor.
+- **Nişan ve ince ayar:** masaya dokunarak ya da parmağı sürükleyerek nişan alınıyor. Sağ alttaki ince ayar pedi açıyı az az çeviriyor: parmağı 10 nokta kaydırmak 1°, pedin bir kenarına dokunmak 0,25°.
 - **Nişan yardımı:** hayalet top ile hedef topun ve beyaz topun gideceği yön.
 - **Hesaplar:** kullanıcı adı ve şifreyle kayıt olma, giriş ve çıkış. Hesaplar yalnızca telefonda tutuluyor; şifre düz metin olarak değil, rastgele bir tuzla PBKDF2-SHA256 ile karılmış (hash) olarak saklanıyor.
 - **Bilgisayar rakibi (seviye 1–10):** bilgisayar her vuruşta tüm cepler için hayalet top atışlarını hesaplıyor; kesme açısına, mesafeye, cebe giriş açısına, aradaki toplara ve beyazın cebe düşme riskine göre puanlayıp birini seçiyor. Seviye düştükçe nişan ve güç hatası artıyor, en iyi atışı seçme olasılığı azalıyor. Top eldeyken beyazı en iyi atışa göre yerleştiriyor, atış yoksa güvenli oynuyor.
@@ -54,7 +55,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 - **Duraklat menüsü:** devam et, yeniden başlat, ana menü, hızlı ayarlar. Telefonun geri tuşu da menüyü açıyor; vuruş sürerken toplar duruyor.
 - **Ses ve titreşim:** top, bant ve cep sesleri fizik olaylarından çalıyor, çarpmanın şiddeti sese yansıyor.
 - **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Neon'da bantlar ve toplar ışıldıyor. Ana ekranın 3B arka planı ve logosu her tema için ayrı render edildi.
-- **Animasyonlar:** top cebe düşerken küçülüp cebin içine kayıyor.
+- **Animasyonlar:** toplar yuvarlanırken numaraları ve çizgileri fizikteki dönüşe göre 360° dönüyor; falsolu vuruşta top yuvarlanmadan önce kendi etrafında da dönüyor. Top cebe düşerken küçülüp cebin içine kayıyor.
 - **2 dil** (Türkçe, İngilizce): ilk açılışta telefonun dili seçiliyor.
 
 ## Kullanılan teknolojiler
@@ -130,11 +131,11 @@ CoolPool/
 ├── src/
 │   ├── physics/            Fizik motoru (saf TypeScript, React'ten bağımsız)
 │   ├── rules/              8 top kural motoru ve beyaz top yerleştirme
-│   ├── game/               Raf dizilimi, simülasyon döngüsü, güç çubuğu, falso seçici
+│   ├── game/               Raf dizilimi, simülasyon döngüsü, güç çubuğu, falso seçici, ince ayar
 │   ├── match/              Maç akışı, maç sonu, duraklat menüsü, maç kaydı
 │   ├── ai/                 Bilgisayar rakibi (atış seçimi, beyaz top yerleştirme)
 │   ├── account/            Şifre hash'leme, giriş ve oturum
-│   ├── render/             Skia bileşenleri: masa, toplar, isteka, nişan çizgisi
+│   ├── render/             Skia bileşenleri: masa, dönen toplar, isteka, nişan çizgisi
 │   ├── db/                 Bağlantı, migration, seed, repository katmanı
 │   ├── achievements/       Başarım kuralları ve rozet bileşeni
 │   ├── feedback/           Ses ve titreşim
@@ -173,9 +174,10 @@ flowchart TD
 - **`physics/` ve `rules/`** saf fonksiyonlardan oluşuyor; React, ekran ya da veritabanı bilmiyorlar. Bu yüzden telefon olmadan Jest ile test edilebiliyorlar.
 - **Bir vuruşun yolculuğu:**
   1. Oyuncu güç çubuğunu bırakınca `useMatch` vuruşu `useTableSimulation`a veriyor.
-  2. Simülasyon döngüsü her ekran karesinde fiziği 1/120 saniyelik adımlarla ilerletiyor. Çarpışma ve cep olaylarını topluyor, top konumlarını Reanimated üzerinden Skia'ya aktarıyor.
+  2. Simülasyon döngüsü her ekran karesinde fiziği 1/120 saniyelik adımlarla ilerletiyor. Çarpışma ve cep olaylarını topluyor, top konumlarını ve topların ne kadar döndüğünü Reanimated üzerinden Skia'ya aktarıyor.
   3. Toplar durunca olay listesi kural motoruna (`judgeShot`) gidiyor; kural motoru faulü, sırayı, grupları ve kazananı belirliyor.
   4. Maç bitince sonuç tek bir transaction içinde veritabanına yazılıyor, ardından başarımlar kontrol ediliyor.
+- **Nişan almak React'i çalıştırmıyor:** nişan yönü React state'i değil, Reanimated shared value'su. Parmak hareket ettikçe nişan tahmini ve isteka UI thread'inde yeniden hesaplanıp çiziliyor; ekranın geri kalanı yeniden çizilmiyor.
 - **Bilgisayarın sırası:** sıra bilgisayara geçince oyun ekranı kısa bir düşünme süresi bekliyor, `planCpuShot` ile atışı seçiyor, nişan çizgisini ve güç çubuğunu gösteriyor, sonra vuruşu oyuncunun vuruşuyla aynı yoldan simülasyona veriyor. Bilgisayar fizik simülasyonu çalıştırmıyor; atışları geometriyle ve sürtünme formülüyle hesaplıyor, bu yüzden telefonda beklemeden karar veriyor.
 - **Ekranlar SQL görmüyor.** Tüm sorgular `src/db/repositories/` içindeki repository'lerde: `players`, `accounts`, `matches`, `cpuMatches`, `stats`, `achievements`, `settings`.
 
@@ -282,13 +284,14 @@ Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile;
 
 ## Testler
 
-17 test dosyasında 102 test var:
+18 test dosyasında 107 test var:
 
-- **Fizik:** durma, takip ve geri çekme, 90 derece ayrılma, enerjinin artmaması, bant, cep, aynı vuruşun aynı sonucu vermesi, nişan tahmini.
+- **Fizik:** durma, takip ve geri çekme, 90 derece ayrılma, enerjinin artmaması, bant, cep, aynı vuruşun aynı sonucu vermesi, nişan tahmini, her yönde nişan çizgisinin ince adımlı bir aramayla aynı yerde durması.
 - **Kurallar:** açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, beyaz top yerleştirme.
 - **Bilgisayar rakibi:** düz bir atışı sokma, açılış, beyaz top yerleştirmenin kurallara uyması, güvenli oyun ve seviye 10'un seviye 1'den daha çok top sokup daha az faul yapması. Rastgelelik sabit tohumlu bir üreteçle verildiği için sonuçlar her çalıştırmada aynı.
 - **Hesaplar:** şifre hash'inin doğrulanması, yanlış şifrenin ve farklı tuzun reddedilmesi.
 - **Veritabanı:** repository'ler, hesaplar, seviye seviye bilgisayar liderlik tablosu, liderlik sorgusu, galibiyet serisi, transaction'ın hata durumunda geri alınması. Bu testler gerçek SQLite üzerinde, Node'un `node:sqlite` modülüyle çalışıyor.
+- **Topların dönüşü:** sağa yuvarlanan topun üstündeki numaranın öne dönmesi, bir çevre boyu yuvarlanınca tam tur atması, eksenlerin binlerce adımdan sonra da birim uzunlukta ve birbirine dik kalması.
 - **Diğer:** başarım kuralları, maç kaydı, ses seçimi, ayarlar, çeviri ve biçimlendirme.
 
 ```powershell
