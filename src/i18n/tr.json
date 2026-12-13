@@ -135,7 +135,7 @@
   "howTo.controls.ballInHand": "Beyaz topun çevresinde halka varsa top elindedir: beyaz topu sürükleyip istediğin yere koy.",
   "howTo.controls.pause": "Sol üstteki duraklat düğmesi ya da telefonun geri tuşu oyunu durdurur. Buradan maçı yeniden başlatabilir ya da ana menüye dönebilirsin.",
   "howTo.break.title": "Açılış ve gruplar",
-  "howTo.break.break": "Açılışı yapan oyuncu beyaz topu çizginin gerisine koyar. Açılışta top girerse sıra onda kalır; 8 numara girerse yerine konur.",
+  "howTo.break.break": "Açılışı yapan oyuncu beyaz topu çizginin gerisine koyar. Açılışta top girerse sıra onda kalır; 8 numara girerse yerine konur. Açılışta beyaz cebe girerse rakip beyazı çizginin gerisine koyar.",
   "howTo.break.open": "Açılıştan sonra masa açıktır. Kurallı olarak ilk sokulan top, o oyuncunun grubunu (düz ya da çizgili) belirler; rakip diğer grubu alır.",
   "howTo.break.continue": "Kendi grubundan top soktuğun sürece vurmaya devam edersin. Top sokamazsan sıra rakibe geçer.",
   "howTo.fouls.title": "Fauller",

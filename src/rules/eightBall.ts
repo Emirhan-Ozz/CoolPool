@@ -183,7 +183,7 @@ export function judgeShot(state: MatchState, ballsOnTable: number[], events: Phy
     turn: continues || eight.winner !== null ? player : opponentOf(player),
     groups,
     isBreak: false,
-    ballInHand: foul && eight.winner === null ? 'table' : null,
+    ballInHand: foul && eight.winner === null ? (state.isBreak ? 'kitchen' : 'table') : null,
     winner: eight.winner,
     winReason: eight.winReason,
     currentRun: continues ? run : 0,

@@ -135,7 +135,7 @@
   "howTo.controls.ballInHand": "A ring around the cue ball means ball in hand: drag the cue ball to where you want it.",
   "howTo.controls.pause": "The pause button at the top left, or the phone’s back button, pauses the game. From there you can restart the match or go back to the main menu.",
   "howTo.break.title": "Break and groups",
-  "howTo.break.break": "The breaker places the cue ball behind the line. If a ball drops on the break, the breaker shoots again; if the 8 drops, it is put back on its spot.",
+  "howTo.break.break": "The breaker places the cue ball behind the line. If a ball drops on the break, the breaker shoots again; if the 8 drops, it is put back on its spot. If the cue ball drops on the break, the opponent places it behind the line.",
   "howTo.break.open": "After the break the table is open. The first ball potted legally sets that player’s group (solids or stripes), and the opponent gets the other group.",
   "howTo.break.continue": "Keep shooting as long as you pot balls of your group. Miss, and it’s your opponent’s turn.",
   "howTo.fouls.title": "Fouls",

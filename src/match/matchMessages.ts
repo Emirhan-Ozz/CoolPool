@@ -16,8 +16,9 @@ function shotMessage(outcome: ShotOutcome | null, names: Names, t: Translate) {
 function turnMessage(state: MatchState, names: Names, t: Translate) {
   if (state.winner !== null) return t('game.winner', { name: names[state.winner] });
   const name = names[state.turn];
-  if (state.ballInHand === 'kitchen')
-    return `${t('game.break', { name })} · ${t('game.placeKitchen')}`;
+  if (state.ballInHand === 'kitchen') {
+    return `${t(state.isBreak ? 'game.break' : 'game.turn', { name })} · ${t('game.placeKitchen')}`;
+  }
   if (state.ballInHand === 'table') return `${t('game.turn', { name })} · ${t('game.ballInHand')}`;
   return t(state.isBreak ? 'game.break' : 'game.turn', { name });
 }

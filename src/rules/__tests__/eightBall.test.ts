@@ -45,11 +45,11 @@ describe('break', () => {
     expect(state.winner).toBeNull();
   });
 
-  it('gives ball in hand anywhere after a scratch on the break', () => {
+  it('gives ball in hand behind the head string after a scratch on the break', () => {
     const { state, outcome } = judgeShot(createMatch(0), ALL_BALLS, [hit(1), pot(0)]);
 
     expect(outcome.foul).toBe('scratch');
-    expect(state).toMatchObject({ turn: 1, ballInHand: 'table' });
+    expect(state).toMatchObject({ turn: 1, isBreak: false, ballInHand: 'kitchen' });
   });
 });
 
