@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,6 +8,8 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { useFeedback } from '@/feedback/useFeedback';
 import { useTranslation } from '@/i18n/useTranslation';
+import { useSettings } from '@/settings/SettingsProvider';
+import { menuArt } from '@/theme/menuArt';
 import { useTheme } from '@/theme/useTheme';
 
 type MenuTileProps = { label: string; icon: IconName; href: Href };
@@ -40,13 +43,14 @@ function MenuTile({ label, icon, href }: MenuTileProps) {
 export default function MenuScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const art = menuArt[useSettings().settings.theme];
   const titleGlow = { textShadowColor: theme.accent, textShadowRadius: theme.titleGlowRadius };
 
   return (
-    <Screen>
+    <Screen background={art.background}>
       <View style={styles.content}>
         <View style={styles.brand}>
-          <Icon name="billiards-rack" size={56} color={theme.accent} />
+          <Image source={art.logo} style={styles.logo} contentFit="contain" accessible={false} />
           <AppText style={styles.title} accessibilityRole="header">
             Cool
             <AppText style={[styles.title, titleGlow]} color={theme.accent}>
@@ -84,9 +88,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
     paddingVertical: 16,
-    gap: 24,
+    gap: 20,
   },
   brand: { alignItems: 'center' },
+  logo: { width: 120, height: 120, marginVertical: -18 },
   title: { fontSize: 52, lineHeight: 64, fontWeight: '900', paddingHorizontal: 16 },
   actions: { width: '100%', maxWidth: 760, alignItems: 'center', gap: 16 },
   primary: { width: '100%', maxWidth: 360 },

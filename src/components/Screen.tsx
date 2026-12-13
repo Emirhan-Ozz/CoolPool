@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -10,7 +11,7 @@ import { useTheme } from '@/theme/useTheme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 
-type ScreenProps = { title?: string; children: ReactNode };
+type ScreenProps = { title?: string; background?: number; children: ReactNode };
 
 function ScreenHeader({ title }: { title: string }) {
   const theme = useTheme();
@@ -33,7 +34,7 @@ function ScreenHeader({ title }: { title: string }) {
   );
 }
 
-export function Screen({ title, children }: ScreenProps) {
+export function Screen({ title, background, children }: ScreenProps) {
   const theme = useTheme();
 
   return (
@@ -41,6 +42,9 @@ export function Screen({ title, children }: ScreenProps) {
       colors={[theme.backgroundTop, theme.background, theme.backgroundBottom]}
       style={styles.fill}
     >
+      {background !== undefined && (
+        <Image source={background} style={StyleSheet.absoluteFill} contentFit="cover" />
+      )}
       <SafeAreaView style={styles.fill}>
         {title && <ScreenHeader title={title} />}
         {children}
