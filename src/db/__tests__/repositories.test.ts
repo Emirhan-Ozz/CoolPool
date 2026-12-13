@@ -1,6 +1,9 @@
+import { logIn, registerAccount } from '@/account/accounts';
+
 import type { Database } from '../database';
 import { initializeDatabase } from '../initializeDatabase';
 import { createRepositories, type Repositories } from '../repositories';
+import type { CpuMatch } from '../repositories/cpuMatchRepository';
 import type { FinishedMatch, MatchPlayerStats } from '../repositories/matchRepository';
 import { createTestDatabase } from './createTestDatabase';
 
@@ -207,5 +210,92 @@ describe('settings and reset', () => {
     expect(await repositories.players.list()).toEqual([]);
     expect(await repositories.matches.listRecent()).toEqual([]);
     expect(await repositories.settings.getAll()).toEqual({ theme: 'ruby' });
+  });
+});
+
+describe('accounts', () => {
+  const salt = new Uint8Array(16).fill(3);
+  const player = { name: 'Deniz', avatarKey: 'owl', color: '#29b6f6' };
+
+  it('logs in with the right password only', async () => {
+    const id = await registerAccount(repositories, player, 'secret', salt);
+
+    await expect(logIn(repositories, 'deniz', 'secret')).resolves.toBe(id);
+    await expect(logIn(repositories, 'Deniz', 'wrong')).resolves.toBeNull();
+    await expect(logIn(repositories, 'Nobody', 'secret')).resolves.toBeNull();
+    await expect(repositories.accounts.isAccount(id)).resolves.toBe(true);
+    await expect(repositories.accounts.isAccount(ada)).resolves.toBe(false);
+  });
+
+  it('does not let profiles without a password or deleted accounts log in', async () => {
+    const id = await registerAccount(repositories, player, 'secret', salt);
+    await repositories.players.remove(id);
+
+    await expect(logIn(repositories, 'Deniz', 'secret')).resolves.toBeNull();
+    await expect(logIn(repositories, 'Ada', '')).resolves.toBeNull();
+  });
+});
+
+describe('computer matches', () => {
+  let level = 5;
+  const cpuMatch = (playerId: number, overrides: Partial<CpuMatch> = {}): CpuMatch => {
+    matchTime += 1_000;
+    return {
+      playerId,
+      level,
+      playerWon: true,
+      winReason: 'eight_potted',
+      startedAt: matchTime,
+      endedAt: matchTime + 500,
+      durationSec: 300,
+      cpuBallsLeft: 3,
+      ballsPotted: 7,
+      fouls: 0,
+      shots: 12,
+      ...overrides,
+    };
+  };
+
+  it('ranks each player by their fastest win, then by more balls left to the computer', async () => {
+    level = 5;
+    await repositories.cpuMatches.save(cpuMatch(ada, { durationSec: 240, cpuBallsLeft: 2 }));
+    await repositories.cpuMatches.save(cpuMatch(ada, { durationSec: 180, cpuBallsLeft: 1 }));
+    await repositories.cpuMatches.save(cpuMatch(ada, { playerWon: false, durationSec: 60 }));
+    await repositories.cpuMatches.save(cpuMatch(can, { durationSec: 180, cpuBallsLeft: 4 }));
+
+    const board = await repositories.cpuMatches.getLeaderboard(5);
+
+    expect(
+      board.map(({ name, bestTimeSec, ballsLeft, wins, matches }) => ({
+        name,
+        bestTimeSec,
+        ballsLeft,
+        wins,
+        matches,
+      })),
+    ).toEqual([
+      { name: 'Can', bestTimeSec: 180, ballsLeft: 4, wins: 1, matches: 1 },
+      { name: 'Ada', bestTimeSec: 180, ballsLeft: 1, wins: 2, matches: 3 },
+    ]);
+  });
+
+  it('keeps every level on its own board and leaves out players without a win', async () => {
+    level = 2;
+    await repositories.cpuMatches.save(cpuMatch(ada));
+    level = 9;
+    await repositories.cpuMatches.save(cpuMatch(can, { playerWon: false }));
+
+    expect((await repositories.cpuMatches.getLeaderboard(2)).map((entry) => entry.name)).toEqual([
+      'Ada',
+    ]);
+    expect(await repositories.cpuMatches.getLeaderboard(9)).toEqual([]);
+    expect(await repositories.cpuMatches.getLeaderboard(5)).toEqual([]);
+  });
+
+  it('is removed together with players when all data is deleted', async () => {
+    await repositories.cpuMatches.save(cpuMatch(ada));
+    await repositories.deletePlayersAndMatches();
+
+    expect(await repositories.cpuMatches.getLeaderboard(level)).toEqual([]);
   });
 });

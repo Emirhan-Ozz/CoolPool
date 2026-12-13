@@ -1,5 +1,7 @@
 import type { Database } from '../database';
+import { createAccountRepository } from './accountRepository';
 import { createAchievementRepository } from './achievementRepository';
+import { createCpuMatchRepository } from './cpuMatchRepository';
 import { createMatchRepository } from './matchRepository';
 import { createPlayerRepository } from './playerRepository';
 import { createSettingsRepository } from './settingsRepository';
@@ -12,10 +14,12 @@ export function createRepositories(db: Database) {
     stats: createStatsRepository(db),
     achievements: createAchievementRepository(db),
     settings: createSettingsRepository(db),
+    accounts: createAccountRepository(db),
+    cpuMatches: createCpuMatchRepository(db),
 
     async deletePlayersAndMatches() {
       await db.withTransactionAsync(async () => {
-        await db.execAsync('DELETE FROM matches; DELETE FROM players;');
+        await db.execAsync('DELETE FROM cpu_matches; DELETE FROM matches; DELETE FROM players;');
       });
     },
   };

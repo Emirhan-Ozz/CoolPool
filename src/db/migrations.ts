@@ -75,7 +75,29 @@ const createInitialSchema = `
   );
 `;
 
-const migrations = [createInitialSchema];
+const addAccountsAndComputerMatches = `
+  ALTER TABLE players ADD COLUMN password_hash TEXT;
+  ALTER TABLE players ADD COLUMN password_salt TEXT;
+
+  CREATE TABLE cpu_matches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL REFERENCES players (id),
+    level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 10),
+    player_won INTEGER NOT NULL CHECK (player_won IN (0, 1)),
+    win_reason TEXT NOT NULL CHECK (win_reason IN ('eight_potted', 'eight_early', 'eight_scratch')),
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER NOT NULL,
+    duration_sec INTEGER NOT NULL CHECK (duration_sec >= 0),
+    cpu_balls_left INTEGER NOT NULL CHECK (cpu_balls_left BETWEEN 0 AND 7),
+    balls_potted INTEGER NOT NULL DEFAULT 0,
+    fouls INTEGER NOT NULL DEFAULT 0,
+    shots INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX idx_cpu_matches_level ON cpu_matches (level, player_won, duration_sec);
+  CREATE INDEX idx_cpu_matches_player ON cpu_matches (player_id);
+`;
+
+const migrations = [createInitialSchema, addAccountsAndComputerMatches];
 
 export async function runMigrations(db: Database) {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');

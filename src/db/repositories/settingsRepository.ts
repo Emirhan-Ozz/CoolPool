@@ -16,5 +16,9 @@ export function createSettingsRepository(db: Database) {
         [key, value],
       );
     },
+
+    async remove(key: string) {
+      await db.runAsync('DELETE FROM settings WHERE key = ?', [key]);
+    },
   };
 }
