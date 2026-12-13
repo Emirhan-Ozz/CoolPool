@@ -18,7 +18,9 @@ Bu belge, kodun içinde yorum satırı yazmak yerine hazırlandı. Her bölüm b
 12. [Ekranlar: `app/`](#12-ekranlar-app)
 13. [Testler](#13-testler)
 14. [Ses ve görsel üreten betikler](#14-ses-ve-görsel-üreten-betikler)
-15. [Sorulabilecek sorular](#15-sorulabilecek-sorular)
+15. [Hesaplar ve oturum: `src/account`](#15-hesaplar-ve-oturum-srcaccount)
+16. [Bilgisayar rakibi: `src/ai`](#16-bilgisayar-rakibi-srcai)
+17. [Sorulabilecek sorular](#17-sorulabilecek-sorular)
 
 ## 1. Genel yapı
 
@@ -28,6 +30,8 @@ Kod katmanlara ayrıldı ve bağımlılık hep yukarıdan aşağı:
 | ------------------ | ------------- | ---------------------------------------- |
 | Ekranlar           | `app/`        | Her şeyi kullanabilir                    |
 | Maç akışı          | `src/match`   | Fizik, kurallar, ses, veritabanı tipleri |
+| Bilgisayar rakibi  | `src/ai`      | Fizik ve kural tipleri                   |
+| Hesaplar           | `src/account` | Veritabanı, şifre hash'leme              |
 | Simülasyon döngüsü | `src/game`    | Fizik, React                             |
 | Çizim              | `src/render`  | Fizik tipleri, Skia                      |
 | Kurallar           | `src/rules`   | Sadece fizik olaylarının tipi            |
@@ -49,7 +53,8 @@ Fizik ve kural motoru React, ekran ya da veritabanı bilmiyor. Bu iki bilgiyi sa
 2. **`SettingsProvider`** (`src/settings/SettingsProvider.tsx`): Ayarları veritabanından bir kez okuyor. Ayarlar gelene kadar hiçbir şey çizmiyor; böylece uygulama bir an yanlış tema ya da yanlış dille görünmüyor. Ayarlar okunamazsa hatayı aşağıdaki hata ekranına bırakıyor.
    Uygulama baştan sona yatay çalışıyor. `app.json` içindeki `"orientation": "landscape"` ayarı Android'e bunu bildiriyor. `_layout.tsx` de açılışta `ScreenOrientation.lockAsync(LANDSCAPE)` ile ekranı yataya kilitliyor; Expo Go gibi ayarı kendisi uygulamayan ortamlarda da aynı sonuç alınıyor. Ekranlar arasında geçerken telefon hiç dönmüyor. Durum çubuğu da tüm uygulamada gizli, çünkü yatayda dikey alan dar.
 
-3. **`Navigator`**: expo-router'ın `Stack` bileşeni. Başlık çubuğu yok, her ekran kendi başlığını çiziyor. Arka plan rengi temadan geliyor. Açılış ekranı (`expo-splash-screen`) burada gizleniyor.
+3. **`SessionProvider`** (`src/account/SessionProvider.tsx`): Hangi hesabın giriş yaptığını tutuyor (bkz. [15](#15-hesaplar-ve-oturum-srcaccount)).
+4. **`Navigator`**: expo-router'ın `Stack` bileşeni. Başlık çubuğu yok, her ekran kendi başlığını çiziyor. Arka plan rengi temadan geliyor. Açılış ekranı (`expo-splash-screen`) burada gizleniyor.
 
 `_layout.tsx` ayrıca bir `ErrorBoundary` dışa aktarıyor; expo-router bunu tüm uygulamanın çevresine koyuyor. Veritabanı açılamazsa ya da bir ekranın sorgusu başarısız olursa boş ekran yerine "Bir şeyler ters gitti" ekranı ve "Tekrar dene" düğmesi çıkıyor. Bu ekran ayarlara ulaşamayabileceği için Neon renklerini ve telefonun dilini kullanıyor; tekrar denemek kayıtlı verileri silmiyor.
 
@@ -298,7 +303,12 @@ Oyun ekranı. Önemli parçaları:
   - Top eldeyse ve parmak beyaz topun yakınındaysa, parmak beyaz topu taşıyor.
   - Değilse nişan alınıyor: isteka dokunulan noktaya döner.
 - **Geri tuşu:** `usePreventRemove` telefonun geri tuşunu ve geri kaydırmayı yakalıyor. Maç sürerken ekrandan çıkmak yerine duraklat menüsü açılıyor. Menüden "Ana menü" seçilirse engellenen geri gitme `repeat()` ile tekrarlanıyor.
-- **Maç kaydı:** Maç bitince `saveMatchResult` çağrılıyor. Kayıt bitince o maçta açılan başarımlar okunup maç sonu penceresinde gösteriliyor. Kayıt başarısız olursa pencerede uyarı çıkıyor. Her maçın bir sıra numarası var (`matchNumber`); rövanş ya da yeniden başlatma bu numarayı artırıyor. Geç biten eski bir kaydın sonucu numara tutmadığı için yok sayılıyor, böylece önceki maçın başarımları yeni maçın penceresine karışmıyor.
+- **Bilgisayarın sırası:** Ekran adresinde `level` varsa maç bilgisayara karşı oynanıyor; ikinci oyuncu bilgisayar. Sıra bilgisayara geçince bir effect sırayla şunları yapıyor:
+  1. 700 ms bekliyor (düşünme süresi), sonra `planCpuShot` ile atışı seçiyor. Top eldeyse beyazı seçtiği yere koyuyor.
+  2. Nişan çizgisini ve güç çubuğunu bu atışa göre gösteriyor, 900 ms bekliyor; oyuncu bilgisayarın neyi hedeflediğini görebiliyor.
+  3. Vuruşu oyuncunun vuruşuyla aynı `shoot` fonksiyonuna veriyor.
+     Bu sırada parmakla nişan alma kapalı. Effect toplar hareket ederken, maç duraklatılmışken ya da ekran odakta değilken hiçbir şey yapmıyor; bunlardan biri değişirse zamanlayıcılar temizleniyor, böylece duraklat menüsü açıkken bilgisayar vurmuyor. Atışı hesaplayan ve vuran fonksiyonlar React 19'un `useEffectEvent` hook'uyla yazıldı; güncel top konumlarını okuyorlar ama effect'i her değişiklikte yeniden başlatmıyorlar.
+- **Maç kaydı:** Maç bitince `saveMatchResult` çağrılıyor. Bilgisayara karşı maçlar onun yerine `cpuMatches.save` ile `cpu_matches` tablosuna yazılıyor; bilgisayar `players` tablosunda bir oyuncu olmadığı için bu maçlar iki kişilik istatistiklere ve başarımlara karışmıyor. `toCpuMatch` (`src/match/cpuMatch.ts`) süreyi, oyuncunun istatistiklerini ve bilgisayarın masada bıraktığı top sayısını hazırlıyor: bilgisayarın grubunda kalan toplar, grup hiç belirlenmediyse 7. Kayıt bitince o maçta açılan başarımlar okunup maç sonu penceresinde gösteriliyor. Kayıt başarısız olursa pencerede uyarı çıkıyor. Her maçın bir sıra numarası var (`matchNumber`); rövanş ya da yeniden başlatma bu numarayı artırıyor. Geç biten eski bir kaydın sonucu numara tutmadığı için yok sayılıyor, böylece önceki maçın başarımları yeni maçın penceresine karışmıyor.
 
 ### `saveMatchResult.ts`
 
@@ -346,10 +356,11 @@ Repository'ler sadece bu tipi biliyor. Testlerde aynı 5 metodu Node'un yerleşi
   - İsim benzersizliği kısmi bir index ile sadece aktif oyuncular için: `WHERE deleted_at IS NULL`. Silinen bir oyuncunun adı yeniden kullanılabiliyor.
 - **`ON DELETE CASCADE`:** Maç silinince istatistikleri ve vuruşları da siliniyor.
 - **Index'ler:** maçlarda oyuncu, kazanan ve bitiş zamanı sütunlarında var; bu sütunlar liderlik ve geçmiş sorgularında sürekli kullanılıyor.
+- **İkinci migration** (`addAccountsAndComputerMatches`): `players` tablosuna `password_hash` ve `password_salt` sütunlarını ekliyor; ikisi de boş olabiliyor, çünkü iki kişilik oyunun şifresiz oyuncuları da aynı tabloda. Ayrıca `cpu_matches` tablosunu kuruyor. Seviye (1–10) ve bilgisayarın bıraktığı top sayısı (0–7) `CHECK` ile sınırlı. `(level, player_won, duration_sec)` index'i liderlik sorgusunun tam ihtiyacı: bir seviyedeki galibiyetleri süreye göre sıralı okumak. Eski kullanıcılar uygulamayı güncelleyince yalnızca bu migration çalışıyor, eski verileri korunuyor.
 
 ### Repository katmanı: `repositories/`
 
-Her tablo grubunun bir repository'si var: `players`, `matches`, `stats`, `achievements`, `settings`. Hepsi `db` bağlantısını alan bir fabrika fonksiyonu. `createRepositories` hepsini bir araya getiriyor; `useRepositories()` hook'u ekranlara veriyor. **Ekranlarda hiç SQL yok.**
+Her tablo grubunun bir repository'si var: `players`, `accounts`, `matches`, `cpuMatches`, `stats`, `achievements`, `settings`. Hepsi `db` bağlantısını alan bir fabrika fonksiyonu. `createRepositories` hepsini bir araya getiriyor; `useRepositories()` hook'u ekranlara veriyor. **Ekranlarda hiç SQL yok.**
 
 ### İstatistik sorguları: `statsRepository.ts`
 
@@ -363,6 +374,16 @@ Her tablo grubunun bir repository'si var: `players`, `matches`, `stats`, `achiev
   2. `numbered_wins`: sadece kazanılan maçlar ikinci kez numaralanıyor. `seq − ROW_NUMBER()` farkı, ardışık galibiyetlerde aynı kalıyor ve araya yenilgi girince değişiyor. Bu fark bir seri kimliği oluyor.
   3. `streaks`: her seri kimliği için galibiyetler sayılıyor. En büyüğü en uzun seri.
   4. **Güncel seri:** son yenilgiden sonraki maçların sayısı.
+
+### Bilgisayar liderlik tablosu: `cpuMatchRepository.ts`
+
+`getLeaderboard(level)` bir seviyenin tablosunu tek sorguyla veriyor:
+
+1. `ranked_wins`: o seviyede kazanılan maçlar, her oyuncu için ayrı ayrı (`PARTITION BY player_id`) en kısa süreden en uzuna, eşitlikte bilgisayarın daha çok top bıraktığı maç önde olacak şekilde numaralanıyor.
+2. `totals`: her oyuncunun o seviyedeki maç ve galibiyet sayısı.
+3. Her oyuncunun 1 numaralı satırı, yani en iyi galibiyeti seçiliyor; silinen oyuncular çıkarılıyor. Sonuç süreye, sonra bırakılan top sayısına, sonra isme göre sıralanıyor.
+
+Bilgisayarı hiç yenmemiş bir hesap tabloda görünmüyor; tablo galibiyetlerin sıralaması.
 
 ### `useFocusedQuery.ts`
 
@@ -426,17 +447,19 @@ Başarımlar iki tür bilgiye dayanıyor:
 
 expo-router dosya tabanlı çalışıyor: `app/` içindeki her dosya bir ekran, dosya yolu ekranın adresi. Köşeli parantezli dosyalar (`[id].tsx`) parametre alıyor.
 
-| Dosya                                                      | Ekran                                                                                         |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `index.tsx`                                                | Ana menü: ortada logo, altında "Yeni maç" ve tek sıra hâlinde beş kısayol kutusu (`MenuTile`) |
-| `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                                                |
-| `game.tsx`                                                 | Oyun                                                                                          |
-| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                                                             |
-| `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar                                |
-| `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                                                     |
-| `leaderboard.tsx`                                          | Liderlik tablosu                                                                              |
-| `how-to-play.tsx`                                          | Nasıl oynanır                                                                                 |
-| `settings.tsx`                                             | Tema, dil, oyun ayarları, verileri silme                                                      |
+| Dosya                                                      | Ekran                                                                                                                                                    |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.tsx`                                                | Ana menü: ortada logo, altında "Bilgisayara karşı" ve "İki kişilik" düğmeleri, tek sıra hâlinde beş kısayol kutusu (`MenuTile`); sağ üstte hesap düğmesi |
+| `account.tsx`                                              | Giriş yap ve kayıt ol sekmeleri; giriş yapılmışsa hesap kartı, "Bilgisayara karşı oyna" ve "Çıkış yap"                                                   |
+| `cpu.tsx`                                                  | Bilgisayara karşı: giriş yapılmamışsa hesap ekranına yönlendiren boş durum; yapılmışsa 1–10 seviye seçici ve seviyenin kısa açıklaması                   |
+| `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                                                                                                           |
+| `game.tsx`                                                 | Oyun                                                                                                                                                     |
+| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                                                                                                                        |
+| `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar                                                                                           |
+| `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                                                                                                                |
+| `leaderboard.tsx`                                          | Liderlik tablosu: "İki kişilik" ve "Bilgisayara karşı" sekmeleri; ikincisinde her seviye için ayrı tablo                                                 |
+| `how-to-play.tsx`                                          | Nasıl oynanır                                                                                                                                            |
+| `settings.tsx`                                             | Tema, dil, oyun ayarları, verileri silme                                                                                                                 |
 
 Ortak bileşenler `src/components` içinde:
 
@@ -447,7 +470,7 @@ Ortak bileşenler `src/components` içinde:
 
 ## 13. Testler
 
-Testler Jest ile, `npm test` komutuyla çalışıyor. 13 dosyada 84 test var.
+Testler Jest ile, `npm test` komutuyla çalışıyor. 17 dosyada 102 test var.
 
 - **Fizik** (`physics/__tests__`):
   - top önce kayar, yuvarlanmaya geçince hızının 5/7'sini korur;
@@ -472,7 +495,17 @@ Testler Jest ile, `npm test` komutuyla çalışıyor. 13 dosyada 84 test var.
   - galibiyet serisi hesabı;
   - maç kaydında bir hata olunca transaction'ın tamamen geri alınması;
   - silinen oyuncunun maç geçmişinin korunması ve adının yeniden kullanılabilmesi;
-  - açılışın tekrar çalışınca veri kaybetmemesi ve başarımları çoğaltmaması.
+  - açılışın tekrar çalışınca veri kaybetmemesi ve başarımları çoğaltmaması;
+  - hesap kaydı, büyük-küçük harfe duyarsız isimle bulma, şifresiz oyuncunun hesap sayılmaması;
+  - bilgisayar liderlik tablosu: en hızlı galibiyetin seçilmesi, eşitlikte bırakılan topa bakılması, seviyelerin birbirine karışmaması, tüm verileri silmenin bu tabloyu da temizlemesi.
+- **Bilgisayar rakibi** (`ai/cpuPlayer.test.ts`): rastgelelik sabit tohumlu bir üreteçle (Mulberry32) verildiği için sonuçlar her çalıştırmada aynı.
+  - sadece kurallı hedeflerin seçilmesi (açık masa, grup, 8 numara);
+  - seviye 10'un düz bir atışı sokması;
+  - açılışın rafa doğru ve güçlü yapılması;
+  - top eldeyken beyazın her zaman kurallı bir yere konması;
+  - atış yoksa güvenli oyun;
+  - 60 rastgele masada seviye 10'un seviye 1'den daha çok top sokup daha az faul yapması.
+- **Şifre** (`account/password.test.ts`): doğru şifrenin kabulü, yanlış şifrenin ve farklı tuzun reddi.
 - **Diğerleri:** başarım kuralları, maç kaydı ve başarım açma, ses seçimi, ayarların okunması, çeviri, biçimlendirme, raf dizilimi.
 
 ## 14. Ses ve görsel üreten betikler
@@ -520,7 +553,47 @@ Her dosya ayrı bir sahne olarak render ediliyor:
 
 Ekranda `src/theme/menuArt.ts` her tema için bu iki dosyayı veriyor. `Screen` bileşeninin isteğe bağlı `background` özelliği resmi ekranın tamamına yayıyor; ana menü seçili temanın arka planını ve logosunu kullanıyor.
 
-## 15. Sorulabilecek sorular
+## 15. Hesaplar ve oturum: `src/account`
+
+Hesaplar internete gitmiyor; telefondaki `players` tablosunda, şifresi olan oyuncular olarak duruyor. Böylece bir hesap aynı zamanda oyuncu listesinde, profilde ve iki kişilik maçlarda da kullanılabiliyor.
+
+- **`password.ts`:**
+  - Kayıtta expo-crypto'nun `getRandomBytes` fonksiyonuyla 16 baytlık rastgele bir tuz (salt) üretiliyor.
+  - Şifre, tuzla birlikte PBKDF2-HMAC-SHA256'dan 2000 kez geçirilip 32 baytlık bir anahtara çevriliyor (@noble/hashes). Veritabanına şifrenin kendisi değil, bu anahtar ve tuz onaltılık metin olarak yazılıyor.
+  - Tuz sayesinde aynı şifreyi kullanan iki hesabın hash'i farklı oluyor; önceden hesaplanmış tablolarla şifre bulunamıyor. Çok sayıda tekrar, şifreyi deneme yoluyla bulmayı yavaşlatıyor.
+  - Girişte aynı işlem kayıtlı tuzla tekrarlanıp sonuç kayıtlı hash'le karşılaştırılıyor. Karşılaştırma ilk farklı karakterde durmuyor, tüm karakterlere bakıyor; böylece süre, hash'in ne kadarının tuttuğunu ele vermiyor.
+  - Tekrar sayısı bir uzlaşma. Hash saf JavaScript ile hesaplanıyor; Expo Go'da 20 000 tekrar emülatörde 10 saniye sürdü, 2000 tekrar 1 saniyenin altında. OWASP'ın PBKDF2-SHA256 için önerdiği sayı çok daha yüksek; ama hesaplar internete gitmiyor ve yalnızca bu telefonda duruyor. Sunucuya giden gerçek bir uygulamada hash'leme sunucuda ya da yerel (native) kodla ve çok daha fazla tekrarla yapılmalı.
+- **`accounts.ts`:** `registerAccount` oyuncuyu ve şifre kaydını birlikte yazıyor. `logIn` ismi büyük-küçük harfe bakmadan buluyor, şifre tutarsa oyuncunun numarasını, tutmazsa `null` döndürüyor. İsim bulunamadığında da aynı yanıt veriliyor; hangi isimlerin kayıtlı olduğu ele verilmiyor.
+- **`SessionProvider.tsx`:**
+  - Giriş yapan hesabın numarası `settings` tablosunda `session_player_id` anahtarıyla saklanıyor; uygulama kapatılıp açılınca oturum sürüyor.
+  - Açılışta bu numara okunuyor ama yalnızca hâlâ şifreli, silinmemiş bir hesaba aitse kullanılıyor.
+  - Çıkış yapınca, hesap silinince ya da ayarlardan tüm veriler silinince oturum kapanıyor.
+  - `useSession()` hook'u `accountId`, `logIn`, `register` ve `logOut` veriyor.
+
+## 16. Bilgisayar rakibi: `src/ai`
+
+`planCpuShot(balls, state, level, random)` masanın o anki hâline bakıp bilgisayarın vuruşunu döndürüyor: top eldeyse beyazın konacağı yer, nişan yönü ve güç. Fizik simülasyonu çalıştırmıyor; her şey geometri ve sürtünme formülleriyle hesaplanıyor. Bir kırış simülasyonu bilgisayarda bile 150 ms kadar sürüyor, onlarca aday atışı simüle etmek telefonda oyunu dondururdu.
+
+1. **Kurallı hedefler** (`legalTargets`): açık masada 8 hariç tüm toplar, grup belliyse grubun topları, grup bittiyse 8.
+2. **Aday atışlar:** Her hedef top ve her cep için hayalet top (ghost ball) noktası bulunuyor: hedef topun cebe bakan arka yüzünden bir top çapı uzaklık. Beyaz oraya gönderilirse hedef top cebe doğru gidiyor. Şu atışlar eleniyor:
+   - kesme açısı çok dar (beyazın gidiş yönüyle hedefin gidiş yönü arasındaki açının kosinüsü 0,3'ten küçük);
+   - orta cebe çok yatık giriliyor;
+   - hedef topun cebe giden yolu cebin köşesine (bant ucuna) çarpıyor;
+   - beyazın ya da hedef topun yolunda başka bir top var.
+3. **Güç:** Hedef topun cebe hâlâ hareket ederek varması için gereken hız sondan başa doğru hesaplanıyor. Beyazın hızı önce kayma, sonra yuvarlanma sürtünmesiyle azalıyor (`speedAfter`); hedef topa kesme açısının kosinüsü kadarı geçiyor. Doğru başlangıç hızı ikili aramayla bulunuyor, %15 pay ekleniyor ve güç çubuğu değerine çevriliyor.
+4. **Puan:** `kesme² × cebe giriş kolaylığı × beyaz riski / (1 + 0,6 × beyazın yolu + 1,2 × hedefin yolu)`. Düz ve kısa atışlar yüksek puan alıyor. Beyazın vuruştan sonra bir cebe doğru gideceği görülürse puan 0,35 ile çarpılıyor.
+5. **Seviye:** Seviye üç şeyi değiştiriyor:
+   - en iyi atışı seçme olasılığı `0,35 + 0,065 × seviye`; seçmezse en iyi üç atıştan biri rastgele seçiliyor;
+   - nişan hatası, normal dağılımlı ve standart sapması `3,2° × 0,69^(seviye − 1)`: seviye 1'de 3,2°, seviye 10'da 0,1° civarı;
+   - güç hatası `0,02 + 0,012 × (10 − seviye)`.
+     Testteki 60 masalık denemede seviye 1 atışların %10'unda top sokup %33'ünde faul yaparken, seviye 10 %70'inde sokup %2'sinde faul yapıyor.
+6. **Atış yoksa** güvenli oyun: yolu açık en yakın kurallı topa orta güçle vuruluyor, böylece en azından faul yapılmıyor. Hiçbir topa yol yoksa en yakın kurallı topa doğru vuruluyor.
+7. **Top elde:** Kurallı alan (kırışta başlangıç alanı, sonra tüm masa) 12 cm aralıklı noktalarla taranıyor; her nokta için en iyi atışın puanı hesaplanıp en yüksek olana beyaz konuyor. Seviye 3 ve altında, beyazın durduğu yer zaten kurallıysa yeri değiştirilmiyor.
+8. **Kırış:** Rafın ön topuna doğru, seviyeye göre %82 ile %100 arası güçle.
+
+Rastgelelik dışarıdan `random` fonksiyonu olarak veriliyor. Uygulama `Math.random` veriyor, testler sabit tohumlu bir üreteç; böylece testler her çalıştırmada aynı sonucu veriyor.
+
+## 17. Sorulabilecek sorular
 
 **Neden hazır bir oyun motoru ya da fizik kütüphanesi kullanılmadı?**
 Bilardo fiziği genel amaçlı fizik motorlarının iyi yapmadığı şeylere dayanıyor: kayma ve yuvarlanma geçişi, falso, bantta yan falso. Fizik saf TypeScript olduğu için her satırı açıklanabiliyor ve test edilebiliyor.
@@ -548,6 +621,15 @@ Oyuncu yumuşak siliniyor (`deleted_at`). Listelerden kalkıyor ama eski maçlar
 
 **Galibiyet serisi SQL'de nasıl hesaplanıyor?**
 "Gaps and islands" tekniğiyle. Maçlar zamana göre numaralanıyor, sadece galibiyetler ikinci kez numaralanıyor. İki numaranın farkı ardışık galibiyetlerde sabit kalıyor; bu fark üzerinden gruplayınca her seri bir grup oluyor (bkz. [8](#8-veritabanı-srcdb)).
+
+**Şifreler nasıl saklanıyor?**
+Düz metin olarak değil. Her hesap için rastgele bir tuz üretiliyor, şifre bu tuzla PBKDF2-SHA256'dan 2000 kez geçiriliyor ve yalnızca sonuç ile tuz saklanıyor. Girişte aynı işlem tekrarlanıp sonuçlar karşılaştırılıyor (bkz. [15](#15-hesaplar-ve-oturum-srcaccount)).
+
+**Bilgisayar nasıl oynuyor, neden simülasyon kullanmıyor?**
+Her kurallı top ve her cep için hayalet top noktasını hesaplıyor, yolu kapalı ya da açısı kötü atışları eliyor, kalanları puanlayıp seviyesine göre birini seçiyor ve nişanına seviyesine göre hata ekliyor. Güç, sürtünme formülünden hesaplanıyor. Onlarca atışı fizikle simüle etmek telefonda saniyeler sürerdi; geometri anında sonuç veriyor (bkz. [16](#16-bilgisayar-rakibi-srcai)).
+
+**Liderlik tablosunda sıralama neye göre?**
+Her seviyenin ayrı tablosu var. Bir hesabın o seviyedeki en hızlı galibiyeti sayılıyor; süre eşitse bilgisayarın masada daha çok top bıraktığı galibiyet önde.
 
 **Şema değişirse eski kullanıcıların verisi ne olur?**
 Veritabanının sürümü `PRAGMA user_version` içinde. Yeni bir migration eklenince sadece eksik olanlar sırayla çalışıyor; mevcut veri korunuyor.

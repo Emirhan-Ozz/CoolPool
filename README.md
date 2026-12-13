@@ -1,6 +1,6 @@
 # CoolPool
 
-Aynı telefonda iki kişinin sırayla oynadığı bir 8 top bilardo oyunu. Fizik motoru, kural motoru ve tüm görsel çizimler hazır bir oyun motoru kullanılmadan TypeScript ile yazıldı. Oyuncular, maçlar, istatistikler, başarımlar ve ayarlar telefondaki SQLite veritabanında saklanıyor; internet bağlantısı gerekmiyor.
+Bir 8 top bilardo oyunu. Kayıt olup 1 ile 10 arasında bir zorluk seviyesindeki bilgisayara karşı oynayabilir ya da aynı telefonda bir arkadaşınla sırayla oynayabilirsin. Bilgisayarı yenenler her seviyenin kendi liderlik tablosunda, en hızlı galibiyetlerine göre sıralanıyor. Fizik motoru, kural motoru, bilgisayar rakibi ve tüm görsel çizimler hazır bir oyun motoru kullanılmadan TypeScript ile yazıldı. Hesaplar, oyuncular, maçlar, istatistikler, başarımlar ve ayarlar telefondaki SQLite veritabanında saklanıyor; internet bağlantısı gerekmiyor.
 
 MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (20252425222)
 
@@ -10,6 +10,16 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 
 <p align="center">
   <img src="docs/screenshots/ana-menu.png" alt="Ana menü" width="49%">
+  <img src="docs/screenshots/oyun-bilgisayar.png" alt="Bilgisayar nişan alıyor" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/bilgisayara-karsi.png" alt="Bilgisayara karşı: seviye seçimi" width="49%">
+  <img src="docs/screenshots/liderlik-bilgisayar.png" alt="Seviye 10 liderlik tablosu" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/hesap.png" alt="Hesap ekranı" width="49%">
   <img src="docs/screenshots/duraklat.png" alt="Duraklat menüsü" width="49%">
 </p>
 
@@ -33,6 +43,9 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 - **Gerçekçi fizik:** kayma ve yuvarlanma sürtünmesi, üst, alt ve yan falso, top-top ve bant çarpışmaları, cepler. Fizik sabit zaman adımıyla ilerlediği için aynı vuruş her cihazda aynı sonucu veriyor.
 - **8 top kuralları:** açık masa, grup atama, 4 faul türü (beyaz cebe, temas yok, yanlış top, bant yok), top elde, 8 numarayla kazanma ve kaybetme. Kurallar WPA kurallarını temel alıyor.
 - **Nişan yardımı:** hayalet top ile hedef topun ve beyaz topun gideceği yön.
+- **Hesaplar:** kullanıcı adı ve şifreyle kayıt olma, giriş ve çıkış. Hesaplar yalnızca telefonda tutuluyor; şifre düz metin olarak değil, rastgele bir tuzla PBKDF2-SHA256 ile karılmış (hash) olarak saklanıyor.
+- **Bilgisayar rakibi (seviye 1–10):** bilgisayar her vuruşta tüm cepler için hayalet top atışlarını hesaplıyor; kesme açısına, mesafeye, cebe giriş açısına, aradaki toplara ve beyazın cebe düşme riskine göre puanlayıp birini seçiyor. Seviye düştükçe nişan ve güç hatası artıyor, en iyi atışı seçme olasılığı azalıyor. Top eldeyken beyazı en iyi atışa göre yerleştiriyor, atış yoksa güvenli oynuyor.
+- **Seviye seviye liderlik tablosu:** bilgisayarı yenen hesaplar her seviyede en hızlı galibiyet süresine göre, eşitlikte bilgisayarın masada bıraktığı top sayısına göre sıralanıyor.
 - **Oyuncu yönetimi:** avatar ve renk seçerek oyuncu ekleme, düzenleme, silme.
 - **Maç kaydı:** her maçın sonucu, süresi, iki oyuncunun istatistikleri ve tüm vuruşlar veritabanına yazılıyor.
 - **Maç geçmişi ve detayı:** istatistik tablosu, açılan başarımlar, vuruş zaman çizelgesi.
@@ -46,20 +59,21 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 
 ## Kullanılan teknolojiler
 
-| Alan                         | Teknoloji                                               |
-| ---------------------------- | ------------------------------------------------------- |
-| Uygulama çatısı              | Expo SDK 58, React Native 0.88, React 19                |
-| Dil                          | TypeScript 6                                            |
-| Ekranlar arası geçiş         | expo-router (dosya tabanlı yönlendirme)                 |
-| Masa ve top çizimi           | @shopify/react-native-skia                              |
-| Topların her karede hareketi | react-native-reanimated (shared value)                  |
-| Veritabanı                   | expo-sqlite (lokal SQLite)                              |
-| Ses ve titreşim              | expo-audio, expo-haptics                                |
-| Ekran yönü                   | expo-screen-orientation (tüm uygulama yatay)            |
-| Cihaz dili                   | expo-localization                                       |
-| İkonlar                      | @expo/vector-icons (Material Community Icons)           |
-| Test                         | Jest (jest-expo), Node'un yerleşik `node:sqlite` modülü |
-| Kod kalitesi                 | ESLint (eslint-config-expo), Prettier                   |
+| Alan                         | Teknoloji                                                 |
+| ---------------------------- | --------------------------------------------------------- |
+| Uygulama çatısı              | Expo SDK 58, React Native 0.88, React 19                  |
+| Dil                          | TypeScript 6                                              |
+| Ekranlar arası geçiş         | expo-router (dosya tabanlı yönlendirme)                   |
+| Masa ve top çizimi           | @shopify/react-native-skia                                |
+| Topların her karede hareketi | react-native-reanimated (shared value)                    |
+| Veritabanı                   | expo-sqlite (lokal SQLite)                                |
+| Şifre hash'leme              | @noble/hashes (PBKDF2-SHA256), expo-crypto (rastgele tuz) |
+| Ses ve titreşim              | expo-audio, expo-haptics                                  |
+| Ekran yönü                   | expo-screen-orientation (tüm uygulama yatay)              |
+| Cihaz dili                   | expo-localization                                         |
+| İkonlar                      | @expo/vector-icons (Material Community Icons)             |
+| Test                         | Jest (jest-expo), Node'un yerleşik `node:sqlite` modülü   |
+| Kod kalitesi                 | ESLint (eslint-config-expo), Prettier                     |
 
 Tüm kütüphaneler, sürümleri, lisansları ve kullanılan dış bilgiler [KAYNAKLAR.md](KAYNAKLAR.md) dosyasında.
 
@@ -90,7 +104,7 @@ npx expo start --localhost
 
 | Komut               | Ne yapar                                                                                                                 |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `npm test`          | 84 birim testini çalıştırır                                                                                              |
+| `npm test`          | 102 birim testini çalıştırır                                                                                             |
 | `npm run typecheck` | TypeScript tip kontrolü                                                                                                  |
 | `npm run lint`      | ESLint                                                                                                                   |
 | `npm run format`    | Prettier ile biçimlendirme                                                                                               |
@@ -103,6 +117,8 @@ npx expo start --localhost
 CoolPool/
 ├── app/                    Ekranlar (expo-router: her dosya bir ekran)
 │   ├── index.tsx           Ana menü
+│   ├── account.tsx         Giriş yapma ve kayıt olma
+│   ├── cpu.tsx             Bilgisayara karşı: seviye seçimi
 │   ├── game.tsx            Oyun ekranı
 │   ├── match/new.tsx       Oyuncu seçimi
 │   ├── players/            Oyuncu listesi, ekleme, düzenleme
@@ -116,6 +132,8 @@ CoolPool/
 │   ├── rules/              8 top kural motoru ve beyaz top yerleştirme
 │   ├── game/               Raf dizilimi, simülasyon döngüsü, güç çubuğu, falso seçici
 │   ├── match/              Maç akışı, maç sonu, duraklat menüsü, maç kaydı
+│   ├── ai/                 Bilgisayar rakibi (atış seçimi, beyaz top yerleştirme)
+│   ├── account/            Şifre hash'leme, giriş ve oturum
 │   ├── render/             Skia bileşenleri: masa, toplar, isteka, nişan çizgisi
 │   ├── db/                 Bağlantı, migration, seed, repository katmanı
 │   ├── achievements/       Başarım kuralları ve rozet bileşeni
@@ -144,6 +162,8 @@ flowchart TD
     M --> G["game/ simülasyon döngüsü"]
     M --> R["rules/ kural motoru"]
     M --> F["feedback/ ses ve titreşim"]
+    M --> AI["ai/ bilgisayar rakibi"]
+    AI --> R
     G --> P["physics/ fizik motoru"]
     R --> P
     A --> V["render/ Skia çizimi"]
@@ -156,11 +176,12 @@ flowchart TD
   2. Simülasyon döngüsü her ekran karesinde fiziği 1/120 saniyelik adımlarla ilerletiyor. Çarpışma ve cep olaylarını topluyor, top konumlarını Reanimated üzerinden Skia'ya aktarıyor.
   3. Toplar durunca olay listesi kural motoruna (`judgeShot`) gidiyor; kural motoru faulü, sırayı, grupları ve kazananı belirliyor.
   4. Maç bitince sonuç tek bir transaction içinde veritabanına yazılıyor, ardından başarımlar kontrol ediliyor.
-- **Ekranlar SQL görmüyor.** Tüm sorgular `src/db/repositories/` içindeki repository'lerde: `players`, `matches`, `stats`, `achievements`, `settings`.
+- **Bilgisayarın sırası:** sıra bilgisayara geçince oyun ekranı kısa bir düşünme süresi bekliyor, `planCpuShot` ile atışı seçiyor, nişan çizgisini ve güç çubuğunu gösteriyor, sonra vuruşu oyuncunun vuruşuyla aynı yoldan simülasyona veriyor. Bilgisayar fizik simülasyonu çalıştırmıyor; atışları geometriyle ve sürtünme formülüyle hesaplıyor, bu yüzden telefonda beklemeden karar veriyor.
+- **Ekranlar SQL görmüyor.** Tüm sorgular `src/db/repositories/` içindeki repository'lerde: `players`, `accounts`, `matches`, `cpuMatches`, `stats`, `achievements`, `settings`.
 
 ## Veritabanı şeması
 
-Lokal SQLite (`coolpool.db`), 7 tablo. Şema `src/db/migrations.ts` içinde, sürümü `PRAGMA user_version` ile tutuluyor. Yabancı anahtarlar açık (`PRAGMA foreign_keys = ON`), sık sorgulanan sütunlarda index var.
+Lokal SQLite (`coolpool.db`), 8 tablo. Şema `src/db/migrations.ts` içinde, sürümü `PRAGMA user_version` ile tutuluyor. Yabancı anahtarlar açık (`PRAGMA foreign_keys = ON`), sık sorgulanan sütunlarda index var.
 
 ```mermaid
 erDiagram
@@ -171,14 +192,31 @@ erDiagram
     players ||--o{ player_achievements : "kazanır"
     achievements ||--o{ player_achievements : "açılır"
     matches |o--o{ player_achievements : "açıldığı maç"
+    players ||--o{ cpu_matches : "bilgisayara karşı oynar"
 
     players {
         INTEGER id PK
         TEXT name "aktif oyuncular arasında benzersiz"
         TEXT avatar_key
         TEXT color
+        TEXT password_hash "yalnızca hesaplarda"
+        TEXT password_salt "yalnızca hesaplarda"
         INTEGER created_at
         INTEGER deleted_at "yumuşak silme"
+    }
+    cpu_matches {
+        INTEGER id PK
+        INTEGER player_id FK
+        INTEGER level "1-10"
+        INTEGER player_won "0, 1"
+        TEXT win_reason
+        INTEGER started_at
+        INTEGER ended_at
+        INTEGER duration_sec
+        INTEGER cpu_balls_left "0-7"
+        INTEGER balls_potted
+        INTEGER fouls
+        INTEGER shots
     }
     matches {
         INTEGER id PK
@@ -229,25 +267,28 @@ erDiagram
     }
 ```
 
-| Tablo                 | Ne saklıyor                                                                                              |
-| --------------------- | -------------------------------------------------------------------------------------------------------- |
-| `players`             | Oyuncular. Silinen oyuncu `deleted_at` ile işaretleniyor, böylece eski maçları geçmişte kalıyor.         |
-| `matches`             | Her maçın oyuncuları, kazananı, kazanma nedeni ve süresi.                                                |
-| `match_player_stats`  | Bir maçta her oyuncunun grubu, sokduğu top, faul, vuruş, açılışta sokulan top ve en uzun serisi.         |
-| `shots`               | Maçtaki her vuruş: kim vurdu, kaç top girdi, faul türü. Maç detayındaki zaman çizelgesi buradan geliyor. |
-| `achievements`        | 8 başarımın iki dildeki adı ve açıklaması (uygulama açılışında seed ediliyor).                           |
-| `player_achievements` | Hangi oyuncunun hangi başarımı, hangi maçta, ne zaman açtığı.                                            |
-| `settings`            | Tema, dil, ses, titreşim, nişan yardımı.                                                                 |
+| Tablo                 | Ne saklıyor                                                                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `players`             | Oyuncular ve hesaplar. Hesabın şifresi hash ve tuz olarak tutuluyor. Silinen oyuncu `deleted_at` ile işaretleniyor, böylece eski maçları geçmişte kalıyor. |
+| `cpu_matches`         | Bilgisayara karşı oynanan her maç: seviye, kazanan, süre, bilgisayarın masada bıraktığı top, oyuncunun istatistikleri.                                     |
+| `matches`             | Her maçın oyuncuları, kazananı, kazanma nedeni ve süresi.                                                                                                  |
+| `match_player_stats`  | Bir maçta her oyuncunun grubu, sokduğu top, faul, vuruş, açılışta sokulan top ve en uzun serisi.                                                           |
+| `shots`               | Maçtaki her vuruş: kim vurdu, kaç top girdi, faul türü. Maç detayındaki zaman çizelgesi buradan geliyor.                                                   |
+| `achievements`        | 8 başarımın iki dildeki adı ve açıklaması (uygulama açılışında seed ediliyor).                                                                             |
+| `player_achievements` | Hangi oyuncunun hangi başarımı, hangi maçta, ne zaman açtığı.                                                                                              |
+| `settings`            | Tema, dil, ses, titreşim, nişan yardımı.                                                                                                                   |
 
-Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile; galibiyet serileri ise pencere fonksiyonlarıyla (`ROW_NUMBER() OVER`) tek sorguda hesaplanıyor (`src/db/repositories/statsRepository.ts`).
+Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile; galibiyet serileri ise pencere fonksiyonlarıyla (`ROW_NUMBER() OVER`) tek sorguda hesaplanıyor (`src/db/repositories/statsRepository.ts`). Bilgisayar liderlik tablosu da her oyuncunun o seviyedeki en iyi galibiyetini `ROW_NUMBER() OVER (PARTITION BY ...)` ile seçiyor (`src/db/repositories/cpuMatchRepository.ts`).
 
 ## Testler
 
-13 test dosyasında 84 test var:
+17 test dosyasında 102 test var:
 
 - **Fizik:** durma, takip ve geri çekme, 90 derece ayrılma, enerjinin artmaması, bant, cep, aynı vuruşun aynı sonucu vermesi, nişan tahmini.
 - **Kurallar:** açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, beyaz top yerleştirme.
-- **Veritabanı:** repository'ler, liderlik sorgusu, galibiyet serisi, transaction'ın hata durumunda geri alınması. Bu testler gerçek SQLite üzerinde, Node'un `node:sqlite` modülüyle çalışıyor.
+- **Bilgisayar rakibi:** düz bir atışı sokma, açılış, beyaz top yerleştirmenin kurallara uyması, güvenli oyun ve seviye 10'un seviye 1'den daha çok top sokup daha az faul yapması. Rastgelelik sabit tohumlu bir üreteçle verildiği için sonuçlar her çalıştırmada aynı.
+- **Hesaplar:** şifre hash'inin doğrulanması, yanlış şifrenin ve farklı tuzun reddedilmesi.
+- **Veritabanı:** repository'ler, hesaplar, seviye seviye bilgisayar liderlik tablosu, liderlik sorgusu, galibiyet serisi, transaction'ın hata durumunda geri alınması. Bu testler gerçek SQLite üzerinde, Node'un `node:sqlite` modülüyle çalışıyor.
 - **Diğer:** başarım kuralları, maç kaydı, ses seçimi, ayarlar, çeviri ve biçimlendirme.
 
 ```powershell
@@ -258,7 +299,7 @@ npm test
 
 Kullanılan tüm kütüphaneler, lisansları ve dış kaynaklar [KAYNAKLAR.md](KAYNAKLAR.md) dosyasında. Kısaca:
 
-- Tüm kütüphaneler açık kaynak (MIT; TypeScript Apache-2.0).
+- Tüm kütüphaneler açık kaynak (MIT; TypeScript Apache-2.0). Şifre hash'leme için @noble/hashes (MIT) ve expo-crypto (MIT) kullanıldı.
 - **Sesler ve görseller dışarıdan alınmadı:**
   - 6 ses efekti `scripts/generate-sounds.mjs` ile kodda sentezlendi.
   - Uygulama ikonu, açılış görseli, ana ekranın arka planı ve logosu `scripts/render-art.py` betiğiyle Blender'da 3B olarak modellenip render edildi.
