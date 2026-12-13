@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { useSession } from '@/account/SessionProvider';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Screen } from '@/components/Screen';
 import { useRepositories } from '@/db/DatabaseProvider';
@@ -12,6 +13,7 @@ import { PlayerForm } from '@/players/PlayerForm';
 export default function EditPlayerScreen() {
   const { t } = useTranslation();
   const { players } = useRepositories();
+  const { accountId, logOut } = useSession();
   const playerId = Number(useLocalSearchParams<{ id: string }>().id);
   const player = useFocusedQuery(useCallback(() => players.getById(playerId), [players, playerId]));
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -24,6 +26,7 @@ export default function EditPlayerScreen() {
   const deletePlayer = async () => {
     setIsConfirmingDelete(false);
     await players.remove(playerId);
+    if (playerId === accountId) await logOut();
     router.back();
   };
 

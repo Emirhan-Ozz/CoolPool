@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/account/SessionProvider';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -26,11 +27,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { deletePlayersAndMatches } = useRepositories();
+  const { logOut } = useSession();
   const [isConfirmingReset, setIsConfirmingReset] = useState(false);
 
   const resetData = async () => {
     setIsConfirmingReset(false);
     await deletePlayersAndMatches();
+    await logOut();
   };
 
   return (

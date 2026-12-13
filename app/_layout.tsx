@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SessionProvider } from '@/account/SessionProvider';
 import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { translate } from '@/i18n/translate';
 import { SettingsProvider, getDeviceLanguage } from '@/settings/SettingsProvider';
@@ -69,8 +70,10 @@ export default function RootLayout() {
   return (
     <DatabaseProvider>
       <SettingsProvider>
-        <StatusBar hidden />
-        <Navigator />
+        <SessionProvider>
+          <StatusBar hidden />
+          <Navigator />
+        </SessionProvider>
       </SettingsProvider>
     </DatabaseProvider>
   );

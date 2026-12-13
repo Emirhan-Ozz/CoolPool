@@ -5,6 +5,7 @@ import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { MIN_PASSWORD_LENGTH } from '@/account/password';
 import type { PlayerInput } from '@/db/repositories/playerRepository';
 import type { TranslationKey } from '@/i18n/translate';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -15,8 +16,9 @@ import { AVATAR_KEYS, MAX_NAME_LENGTH, PLAYER_COLORS } from './playerAppearance'
 type PlayerFormProps = {
   initialValues?: PlayerInput;
   isNameTaken: (name: string) => Promise<boolean>;
-  onSubmit: (values: PlayerInput) => Promise<void>;
+  onSubmit: (values: PlayerInput, password: string) => Promise<void>;
   onDelete?: () => void;
+  withPassword?: boolean;
 };
 
 const emptyPlayer: PlayerInput = {
@@ -30,6 +32,7 @@ export function PlayerForm({
   isNameTaken,
   onSubmit,
   onDelete,
+  withPassword = false,
 }: PlayerFormProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -38,6 +41,18 @@ export function PlayerForm({
   const [color, setColor] = useState(initialValues.color);
   const [nameError, setNameError] = useState<TranslationKey | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [password, setPassword] = useState('');
+  const [passwordAgain, setPasswordAgain] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  const inputStyle = (hasError: boolean) => [
+    styles.input,
+    {
+      color: theme.text,
+      backgroundColor: theme.surface,
+      borderColor: hasError ? theme.warning : theme.border,
+    },
+  ];
 
   const changeName = (value: string) => {
     setName(value);
@@ -46,6 +61,12 @@ export function PlayerForm({
 
   const submit = async () => {
     if (!name.trim()) return setNameError('playerForm.nameRequired');
+    if (withPassword && password.length < MIN_PASSWORD_LENGTH) {
+      return setPasswordError(t('account.passwordShort', { min: MIN_PASSWORD_LENGTH }));
+    }
+    if (withPassword && password !== passwordAgain) {
+      return setPasswordError(t('account.passwordMismatch'));
+    }
 
     setIsSaving(true);
     if (await isNameTaken(name)) {
@@ -53,7 +74,7 @@ export function PlayerForm({
       setIsSaving(false);
       return;
     }
-    await onSubmit({ name, avatarKey, color });
+    await onSubmit({ name, avatarKey, color }, password);
   };
 
   return (
@@ -90,7 +111,52 @@ export function PlayerForm({
           </View>
         </View>
 
-        <Button label={t('common.save')} icon="check" onPress={submit} disabled={isSaving} />
+        {withPassword && (
+          <View style={styles.section}>
+            <TextInput
+              accessibilityLabel={t('account.password')}
+              placeholder={t('account.password')}
+              placeholderTextColor={theme.muted}
+              value={password}
+              onChangeText={(value) => {
+                setPassword(value);
+                setPasswordError(null);
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              cursorColor={theme.accent}
+              style={inputStyle(passwordError !== null)}
+            />
+            <TextInput
+              accessibilityLabel={t('account.passwordAgain')}
+              placeholder={t('account.passwordAgain')}
+              placeholderTextColor={theme.muted}
+              value={passwordAgain}
+              onChangeText={(value) => {
+                setPasswordAgain(value);
+                setPasswordError(null);
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              cursorColor={theme.accent}
+              style={inputStyle(passwordError !== null)}
+            />
+            {passwordError && (
+              <AppText variant="caption" color={theme.warning} accessibilityLiveRegion="polite">
+                {passwordError}
+              </AppText>
+            )}
+          </View>
+        )}
+
+        <Button
+          label={withPassword ? t('account.register') : t('common.save')}
+          icon="check"
+          onPress={submit}
+          disabled={isSaving}
+        />
         {onDelete && (
           <Button
             label={t('playerForm.delete')}
