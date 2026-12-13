@@ -64,10 +64,26 @@ export const HEAD_STRING_X = TABLE_LENGTH / 4;
 export const HEAD_SPOT = vec(HEAD_STRING_X, TABLE_WIDTH / 2);
 export const FOOT_SPOT = vec((TABLE_LENGTH * 3) / 4, TABLE_WIDTH / 2);
 
-export const isBlockedByTable = (point: Vec2) =>
-  CUSHIONS.some(
-    ({ start, end }) => distance(point, closestPointOnSegment(point, start, end)) < BALL_RADIUS,
-  ) || POCKETS.some((pocket) => distance(point, pocket.position) < pocket.radius);
+// How far a ball centred at this point can move in any direction before it touches a cushion or
+// drops into a pocket; below zero, it already does.
+export function tableClearance(point: Vec2) {
+  'worklet';
+  let clearance = Infinity;
+  for (const { start, end } of CUSHIONS) {
+    const gap = distance(point, closestPointOnSegment(point, start, end)) - BALL_RADIUS;
+    if (gap < clearance) clearance = gap;
+  }
+  for (const pocket of POCKETS) {
+    const gap = distance(point, pocket.position) - pocket.radius;
+    if (gap < clearance) clearance = gap;
+  }
+  return clearance;
+}
+
+export function isBlockedByTable(point: Vec2) {
+  'worklet';
+  return tableClearance(point) < 0;
+}
 
 export const isOnPlayingSurface = (point: Vec2) =>
   point.x >= BALL_RADIUS &&

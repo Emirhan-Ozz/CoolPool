@@ -8,7 +8,7 @@ import {
   RoundedRect,
   Skia,
 } from '@shopify/react-native-skia';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
 import { BALL_RADIUS, TABLE_LENGTH, TABLE_WIDTH } from '@/physics/constants';
 import { CUSHIONS, HEAD_STRING_X, POCKETS } from '@/physics/table';
@@ -33,7 +33,7 @@ function useCushionPath(layout: TableLayout) {
 
 type TableSurfaceProps = { layout: TableLayout; colors: TableColors; highlightKitchen: boolean };
 
-export function TableSurface({ layout, colors, highlightKitchen }: TableSurfaceProps) {
+function TableSurfaceView({ layout, colors, highlightKitchen }: TableSurfaceProps) {
   const cushionPath = useCushionPath(layout);
   const cloth = layout.toScreen(vec(0, 0));
   const railRadius = RAIL_SIZE * layout.scale * 0.6;
@@ -146,3 +146,5 @@ export function TableSurface({ layout, colors, highlightKitchen }: TableSurfaceP
     </Group>
   );
 }
+
+export const TableSurface = memo(TableSurfaceView);

@@ -1,7 +1,8 @@
 import { CUE_BALL, createBall } from '../ball';
 import { BALL_RADIUS } from '../constants';
 import { predictShot } from '../prediction';
-import { vec } from '../vector';
+import { isBlockedByTable } from '../table';
+import { add, scale, vec } from '../vector';
 
 it('finds the ghost ball position and the object ball direction', () => {
   const balls = [createBall(CUE_BALL, vec(0.5, 0.6)), createBall(1, vec(1, 0.6 + BALL_RADIUS))];
@@ -24,6 +25,20 @@ it('stops at the cushion when no ball is in the way', () => {
   expect(prediction.target).toBeNull();
   expect(prediction.ghost.x).toBeCloseTo(0.5, 6);
   expect(prediction.ghost.y).toBeCloseTo(BALL_RADIUS, 3);
+});
+
+it('stops where a slow, fine march first touches the table, in every direction', () => {
+  const start = vec(0.7, 0.3);
+  const balls = [createBall(CUE_BALL, start)];
+  for (let degree = 0; degree < 360; degree += 3) {
+    const direction = vec(Math.cos((degree * Math.PI) / 180), Math.sin((degree * Math.PI) / 180));
+    let travel = 0;
+    while (!isBlockedByTable(add(start, scale(direction, travel + 0.0005)))) travel += 0.0005;
+
+    const ghost = predictShot(balls, direction)!.ghost;
+
+    expect(Math.hypot(ghost.x - start.x, ghost.y - start.y)).toBeCloseTo(travel, 3);
+  }
 });
 
 it('returns nothing when the cue ball is pocketed', () => {

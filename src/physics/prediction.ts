@@ -1,6 +1,6 @@
 import { CUE_BALL, type Ball } from './ball';
 import { BALL_RADIUS } from './constants';
-import { isBlockedByTable } from './table';
+import { isBlockedByTable, tableClearance } from './table';
 import { add, dot, normalize, scale, subtract, type Vec2 } from './vector';
 
 export type ShotPrediction = {
@@ -13,6 +13,7 @@ const MARCH_STEP = BALL_RADIUS / 4;
 const REFINE_STEPS = 12;
 
 function distanceToBall(start: Vec2, direction: Vec2, center: Vec2) {
+  'worklet';
   const offset = subtract(start, center);
   const along = dot(offset, direction);
   const discriminant = along * along - (dot(offset, offset) - (2 * BALL_RADIUS) ** 2);
@@ -23,15 +24,18 @@ function distanceToBall(start: Vec2, direction: Vec2, center: Vec2) {
 }
 
 function distanceToTableEdge(start: Vec2, direction: Vec2, limit: number) {
+  'worklet';
   const pointAt = (travel: number) => add(start, scale(direction, travel));
   let free = 0;
   let blocked = MARCH_STEP;
 
-  while (blocked < limit && !isBlockedByTable(pointAt(blocked))) {
+  // Far from the cushions the clearance allows long safe jumps; close to them it steps as before.
+  for (;;) {
+    blocked = free + Math.max(tableClearance(pointAt(free)), MARCH_STEP);
+    if (blocked >= limit) return limit;
+    if (isBlockedByTable(pointAt(blocked))) break;
     free = blocked;
-    blocked += MARCH_STEP;
   }
-  if (blocked >= limit) return limit;
 
   for (let i = 0; i < REFINE_STEPS; i++) {
     const middle = (free + blocked) / 2;
@@ -41,7 +45,9 @@ function distanceToTableEdge(start: Vec2, direction: Vec2, limit: number) {
   return free;
 }
 
+// Also runs on the UI thread, so the aim line follows the finger without a React render.
 export function predictShot(balls: Ball[], aim: Vec2): ShotPrediction | null {
+  'worklet';
   const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
   if (!cueBall) return null;
 

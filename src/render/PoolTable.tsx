@@ -1,11 +1,11 @@
 import { Canvas, Circle, matchFont } from '@shopify/react-native-skia';
-import { useMemo } from 'react';
-import { Platform } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
+import { memo, useMemo } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { CUE_BALL, type Ball } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
-import type { ShotPrediction } from '@/physics/prediction';
+import { predictShot } from '@/physics/prediction';
 import type { Vec2 } from '@/physics/vector';
 import type { PlacementArea } from '@/rules/eightBall';
 import type { TableColors } from '@/theme/themes';
@@ -21,24 +21,30 @@ type PoolTableProps = {
   colors: TableColors;
   balls: Ball[];
   frames: SharedValue<BallFrame[]>;
-  aim: Vec2 | null;
+  aim: SharedValue<Vec2>;
+  showAim: boolean;
   power: number;
-  prediction: ShotPrediction | null;
   showPaths: boolean;
   placement: PlacementArea | null;
 };
 
-export function PoolTable({
+type TableSceneProps = {
+  layout: TableLayout;
+  colors: TableColors;
+  numbers: number[];
+  frames: SharedValue<BallFrame[]>;
+  highlightKitchen: boolean;
+};
+
+// The cloth and the balls. Kept apart from the aim drawing so that turning the cue does not make
+// Skia record the whole table again.
+const TableScene = memo(function TableScene({
   layout,
   colors,
-  balls,
+  numbers,
   frames,
-  aim,
-  power,
-  prediction,
-  showPaths,
-  placement,
-}: PoolTableProps) {
+  highlightKitchen,
+}: TableSceneProps) {
   const radius = BALL_RADIUS * layout.scale;
   const font = useMemo(
     () =>
@@ -49,26 +55,15 @@ export function PoolTable({
       }),
     [radius],
   );
-  const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
-  const target = balls.find((ball) => ball.number === prediction?.target?.ball);
 
   return (
-    <Canvas style={{ width: layout.width, height: layout.height }}>
-      <TableSurface layout={layout} colors={colors} highlightKitchen={placement === 'kitchen'} />
-      {aim && cueBall && prediction && (
-        <AimGuide
-          layout={layout}
-          cueBall={cueBall.position}
-          prediction={prediction}
-          targetPosition={target?.position ?? null}
-          showPaths={showPaths}
-        />
-      )}
-      {balls.map((ball, index) => (
+    <Canvas style={StyleSheet.absoluteFill}>
+      <TableSurface layout={layout} colors={colors} highlightKitchen={highlightKitchen} />
+      {numbers.map((number, index) => (
         <BallSprite
-          key={ball.number}
+          key={number}
           index={index}
-          number={ball.number}
+          number={number}
           radius={radius}
           scale={layout.scale}
           frames={frames}
@@ -76,19 +71,84 @@ export function PoolTable({
           glow={colors.ballGlow}
         />
       ))}
-      {placement && cueBall && (
-        <Circle
-          cx={layout.toScreen(cueBall.position).x}
-          cy={layout.toScreen(cueBall.position).y}
-          r={radius * 1.7}
-          style="stroke"
-          strokeWidth={2}
-          color="rgba(255, 255, 255, 0.8)"
-        />
-      )}
-      {aim && cueBall && (
-        <CueStick layout={layout} cueBall={cueBall.position} aim={aim} power={power} />
-      )}
     </Canvas>
+  );
+});
+
+type AimLayerProps = {
+  layout: TableLayout;
+  balls: Ball[];
+  cueBall: Vec2;
+  aim: SharedValue<Vec2>;
+  power: number;
+  showPaths: boolean;
+};
+
+// The aim line and the cue follow the aim shared value on the UI thread: moving a finger over the
+// table changes no React state.
+function AimLayer({ layout, balls, cueBall, aim, power, showPaths }: AimLayerProps) {
+  const prediction = useDerivedValue(() => predictShot(balls, aim.get()));
+
+  return (
+    <>
+      <AimGuide
+        layout={layout}
+        balls={balls}
+        cueBall={cueBall}
+        prediction={prediction}
+        showPaths={showPaths}
+      />
+      <CueStick layout={layout} cueBall={cueBall} aim={aim} power={power} />
+    </>
+  );
+}
+
+export function PoolTable({
+  layout,
+  colors,
+  balls,
+  frames,
+  aim,
+  showAim,
+  power,
+  showPaths,
+  placement,
+}: PoolTableProps) {
+  const radius = BALL_RADIUS * layout.scale;
+  const numbers = useMemo(() => balls.map((ball) => ball.number), [balls]);
+  const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
+
+  return (
+    <View style={{ width: layout.width, height: layout.height }}>
+      <TableScene
+        layout={layout}
+        colors={colors}
+        numbers={numbers}
+        frames={frames}
+        highlightKitchen={placement === 'kitchen'}
+      />
+      <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        {placement && cueBall && (
+          <Circle
+            cx={layout.toScreen(cueBall.position).x}
+            cy={layout.toScreen(cueBall.position).y}
+            r={radius * 1.7}
+            style="stroke"
+            strokeWidth={2}
+            color="rgba(255, 255, 255, 0.8)"
+          />
+        )}
+        {showAim && cueBall && (
+          <AimLayer
+            layout={layout}
+            balls={balls}
+            cueBall={cueBall.position}
+            aim={aim}
+            power={power}
+            showPaths={showPaths}
+          />
+        )}
+      </Canvas>
+    </View>
   );
 }

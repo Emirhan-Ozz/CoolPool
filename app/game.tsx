@@ -1,6 +1,7 @@
 import { router, useIsFocused, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { MatchHighlights } from '@/achievements/achievementRules';
@@ -11,6 +12,7 @@ import { Icon } from '@/components/Icon';
 import { useRepositories } from '@/db/DatabaseProvider';
 import type { MatchAchievement } from '@/db/repositories/achievementRepository';
 import type { FinishedMatch } from '@/db/repositories/matchRepository';
+import { FineAim } from '@/game/FineAim';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -24,9 +26,8 @@ import { saveMatchResult } from '@/match/saveMatchResult';
 import { useMatch } from '@/match/useMatch';
 import { CUE_BALL } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
-import { predictShot } from '@/physics/prediction';
 import type { Strike, TipOffset } from '@/physics/strike';
-import { distance, length, subtract, vec, type Vec2 } from '@/physics/vector';
+import { distance, length, normalize, rotate, subtract, vec, type Vec2 } from '@/physics/vector';
 import { PoolTable } from '@/render/PoolTable';
 import { createTableLayout } from '@/render/tableLayout';
 import { isOnEight } from '@/rules/eightBall';
@@ -57,7 +58,7 @@ function PauseButton({ onPress }: { onPress: () => void }) {
         },
       ]}
     >
-      <Icon name="pause" color={theme.text} />
+      <Icon name="pause" size={20} color={theme.text} />
     </Pressable>
   );
 }
@@ -68,12 +69,12 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   const repositories = useRepositories();
   const { aimAssist } = useSettings().settings;
   const [area, setArea] = useState({ width: 0, height: 0 });
-  const [aim, setAim] = useState<Vec2>(vec(1, 0));
+  // A shared value, not state: aiming redraws only the aim layer, on the UI thread.
+  const aim = useSharedValue<Vec2>(vec(1, 0));
   const [power, setPower] = useState(0);
   const [tipOffset, setTipOffset] = useState(NO_SPIN);
   const [saveFailed, setSaveFailed] = useState(false);
   const [unlocked, setUnlocked] = useState<MatchAchievement[]>([]);
-  const [pendingLeave, setPendingLeave] = useState<{ repeat: () => void } | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [paused, setPaused] = useState(false);
   const isFocused = useIsFocused();
@@ -134,7 +135,6 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   const resume = () => {
     setTablePaused(false);
     setPaused(false);
-    setPendingLeave(null);
   };
 
   const restartMatch = () => {
@@ -144,19 +144,18 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   };
   const isOver = state.winner !== null;
   const layout = useMemo(() => createTableLayout(area.width, area.height), [area]);
-  const ballsOnTable = balls.filter((ball) => !ball.pocketed).map((ball) => ball.number);
+  const ballsOnTable = useMemo(
+    () => balls.filter((ball) => !ball.pocketed).map((ball) => ball.number),
+    [balls],
+  );
   const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
   const isCpuTurn = cpuLevel !== null && state.turn === CPU_INDEX && !isOver;
   const showAim = !isMoving && !isOver && cueBall !== undefined;
   const canAim = showAim && !isCpuTurn;
-  const prediction = useMemo(
-    () => (showAim ? predictShot(balls, aim) : null),
-    [showAim, balls, aim],
-  );
   const aimCpuShot = useEffectEvent((level: number) => {
     const plan = planCpuShot(balls, state, level);
     if (plan.placement) placeBall(CUE_BALL, plan.placement);
-    setAim(plan.strike.direction);
+    aim.set(normalize(plan.strike.direction));
     setPower(plan.strike.power);
     return plan.strike;
   });
@@ -179,24 +178,22 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
     };
   }, [isCpuTurn, isMoving, paused, isFocused, cpuLevel, state]);
 
-  usePreventRemove(!isOver && !leaving, ({ repeat }) => {
-    setPendingLeave({ repeat });
-    openPause();
-  });
+  usePreventRemove(!isOver && !leaving, openPause);
 
+  // "Main menu" always goes back to the home screen, past the setup screen that opened the match.
   useEffect(() => {
-    if (!leaving) return;
-    if (pendingLeave) pendingLeave.repeat();
-    else router.back();
-  }, [leaving, pendingLeave]);
+    if (leaving) router.dismissTo('/');
+  }, [leaving]);
 
   const touchPoint = (event: GestureResponderEvent) =>
     layout.toTable(vec(event.nativeEvent.locationX, event.nativeEvent.locationY));
 
+  const turnAim = useCallback((angle: number) => aim.set(rotate(aim.get(), angle)), [aim]);
+
   const aimAt = (point: Vec2) => {
     if (!cueBall) return;
     const direction = subtract(point, cueBall.position);
-    if (length(direction) > 0.01) setAim(direction);
+    if (length(direction) > 0.01) aim.set(normalize(direction));
   };
 
   const moveCueBall = (point: Vec2) => {
@@ -221,7 +218,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   };
 
   const takeShot = () => {
-    shoot({ direction: aim, power, tipOffset });
+    shoot({ direction: aim.get(), power, tipOffset });
     setPower(0);
     setTipOffset(NO_SPIN);
   };
@@ -243,6 +240,9 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
             onEight={isOnEight(state, index === 0 ? 0 : 1, ballsOnTable)}
           />
         ))}
+        <View style={styles.spinSpot}>
+          <SpinPicker value={tipOffset} onChange={setTipOffset} />
+        </View>
       </View>
 
       <View style={styles.tableArea}>
@@ -264,9 +264,9 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
                 colors={theme.table}
                 balls={balls}
                 frames={frames}
-                aim={showAim ? aim : null}
+                aim={aim}
+                showAim={showAim}
                 power={power}
-                prediction={prediction}
                 showPaths={aimAssist}
                 placement={canAim ? state.ballInHand : null}
               />
@@ -285,8 +285,8 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
       </View>
 
       <View style={styles.controlPanel}>
-        <SpinPicker value={tipOffset} onChange={setTipOffset} />
         <PowerBar power={power} disabled={!canAim} onChange={setPower} onRelease={takeShot} />
+        <FineAim disabled={!canAim} onTurn={turnAim} />
       </View>
 
       <MatchOverDialog
@@ -295,7 +295,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
         unlocked={unlocked}
         saveFailed={saveFailed}
         onRematch={startRematch}
-        onExit={() => router.back()}
+        onExit={() => setLeaving(true)}
       />
       <PauseMenu
         visible={paused && !isOver && isFocused}
@@ -367,18 +367,19 @@ export default function GameScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, flexDirection: 'row' },
-  sidePanel: { width: 156, paddingVertical: 12, paddingLeft: 12, gap: 10 },
+  sidePanel: { width: 112, paddingVertical: 8, paddingLeft: 8, gap: 6 },
+  spinSpot: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   pauseButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tableArea: { flex: 1, paddingTop: 8, paddingBottom: 18 },
+  tableArea: { flex: 1, paddingTop: 4, paddingBottom: 4, paddingHorizontal: 4 },
   tableFrame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  status: { textAlign: 'center', paddingVertical: 4, paddingHorizontal: 8 },
-  controlPanel: { width: 112, alignItems: 'center', paddingTop: 12, paddingBottom: 18, gap: 4 },
+  status: { textAlign: 'center', fontSize: 12, lineHeight: 16, paddingHorizontal: 8 },
+  controlPanel: { width: 88, alignItems: 'center', paddingVertical: 8, paddingRight: 4, gap: 8 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
 });
