@@ -40,8 +40,8 @@ export function Button({ label, onPress, icon, variant = 'primary', disabled }: 
         disabled && styles.disabled,
       ]}
     >
-      {icon && <Icon name={icon} color={colors.content} />}
-      <AppText variant="label" color={colors.content}>
+      {icon && <Icon name={icon} size={18} color={colors.content} />}
+      <AppText variant="label" color={colors.content} style={styles.label}>
         {label}
       </AppText>
     </Pressable>
@@ -50,15 +50,16 @@ export function Button({ label, onPress, icon, variant = 'primary', disabled }: 
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
-    paddingHorizontal: 20,
-    borderRadius: 14,
+    minHeight: 38,
+    paddingHorizontal: 14,
+    borderRadius: 12,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
   },
+  label: { fontSize: 14, lineHeight: 18 },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.4 },
 });

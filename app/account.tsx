@@ -189,10 +189,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16 },
   note: { flex: 1 },
   tabs: { flexDirection: 'row', borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
-  tab: { minHeight: 44, paddingHorizontal: 20, justifyContent: 'center' },
+  tab: { minHeight: 36, paddingHorizontal: 16, justifyContent: 'center' },
   center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   form: { width: '100%', maxWidth: 420, gap: 12 },
-  input: { minHeight: 52, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, fontSize: 16 },
+  input: { minHeight: 44, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
   signedIn: {
     flex: 1,
     flexDirection: 'row',

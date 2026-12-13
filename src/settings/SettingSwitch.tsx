@@ -33,6 +33,6 @@ export function SettingSwitch({ setting, label, hint }: SettingSwitchProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 12 },
   texts: { flex: 1 },
 });

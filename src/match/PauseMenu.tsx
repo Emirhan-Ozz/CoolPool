@@ -40,7 +40,7 @@ export function PauseMenu({
       <View style={styles.backdrop}>
         <Card style={[styles.menu, { boxShadow: `0 0 24px ${theme.glow}` }]}>
           <View style={styles.column}>
-            <AppText variant="title" accessibilityRole="header">
+            <AppText variant="title" accessibilityRole="header" style={styles.title}>
               {t('pause.title')}
             </AppText>
             <Button label={t('pause.resume')} icon="play" onPress={onResume} />
@@ -83,7 +83,8 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
   },
-  menu: { width: 640, maxWidth: '100%', flexDirection: 'row', gap: 24, padding: 20 },
-  column: { flex: 1, gap: 10, justifyContent: 'center' },
+  menu: { width: 560, maxWidth: '100%', flexDirection: 'row', gap: 20, padding: 16 },
+  column: { flex: 1, gap: 8, justifyContent: 'center' },
+  title: { fontSize: 20, lineHeight: 26 },
   settings: { gap: 0 },
 });

@@ -37,8 +37,8 @@ function MenuTile({ label, icon, href }: MenuTileProps) {
         pressed && styles.pressed,
       ]}
     >
-      <Icon name={icon} size={26} color={theme.text} />
-      <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit>
+      <Icon name={icon} size={18} color={theme.text} />
+      <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit style={styles.tileLabel}>
         {label}
       </AppText>
     </Pressable>
@@ -71,7 +71,7 @@ function AccountChip() {
     >
       <Icon
         name={account ? 'account-circle' : 'login'}
-        size={22}
+        size={18}
         color={account ? account.color : theme.text}
       />
       <AppText variant="label" numberOfLines={1}>
@@ -91,7 +91,7 @@ export default function MenuScreen() {
     <Screen background={art.background}>
       <AccountChip />
       <View style={styles.content}>
-        <View style={styles.brand}>
+        <View style={[styles.half, styles.brand]}>
           <Image source={art.logo} style={styles.logo} contentFit="contain" accessible={false} />
           <AppText style={styles.title} accessibilityRole="header">
             Cool
@@ -99,10 +99,12 @@ export default function MenuScreen() {
               Pool
             </AppText>
           </AppText>
-          <AppText color={theme.muted}>{t('menu.tagline')}</AppText>
+          <AppText color={theme.muted} style={styles.tagline}>
+            {t('menu.tagline')}
+          </AppText>
         </View>
 
-        <View style={styles.actions}>
+        <View style={[styles.half, styles.actions]}>
           <View style={styles.modes}>
             <View style={styles.mode}>
               <Button
@@ -134,45 +136,43 @@ export default function MenuScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    paddingVertical: 16,
-    gap: 20,
-  },
-  brand: { alignItems: 'center' },
-  logo: { width: 120, height: 120, marginVertical: -18 },
-  title: { fontSize: 52, lineHeight: 64, fontWeight: '900', paddingHorizontal: 16 },
-  actions: { width: '100%', maxWidth: 760, alignItems: 'center', gap: 16 },
-  modes: { flexDirection: 'row', width: '100%', maxWidth: 620, gap: 16 },
+  // The menu background has a neon line across its middle: the brand sits above it, the
+  // buttons below it.
+  content: { flex: 1, alignItems: 'center', paddingHorizontal: 32 },
+  half: { flex: 1, width: '100%', alignItems: 'center' },
+  brand: { justifyContent: 'flex-end', paddingBottom: 26 },
+  logo: { width: 104, height: 104, marginVertical: -14 },
+  title: { fontSize: 44, lineHeight: 54, fontWeight: '900', paddingHorizontal: 16 },
+  tagline: { fontSize: 13, lineHeight: 17, marginTop: -4 },
+  actions: { maxWidth: 560, justifyContent: 'flex-start', paddingTop: 16, gap: 10 },
+  modes: { flexDirection: 'row', width: '100%', maxWidth: 420, gap: 10 },
   mode: { flex: 1 },
   chip: {
     position: 'absolute',
-    top: 12,
-    right: 16,
+    top: 10,
+    left: 16,
     zIndex: 1,
-    maxWidth: 220,
-    minHeight: 44,
+    maxWidth: 200,
+    minHeight: 34,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-    borderRadius: 22,
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 17,
     borderWidth: 1,
   },
-  tiles: { flexDirection: 'row', alignSelf: 'stretch', gap: 12 },
+  tiles: { flexDirection: 'row', alignSelf: 'stretch', gap: 10 },
   tile: {
     flex: 1,
-    minHeight: 76,
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    borderRadius: 14,
+    minHeight: 48,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 2,
   },
+  tileLabel: { fontSize: 13, lineHeight: 16 },
   pressed: { opacity: 0.75 },
 });
