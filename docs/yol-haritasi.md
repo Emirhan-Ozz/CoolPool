@@ -9,6 +9,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 | Oyun             | Sadece 8 top, 2 kişi aynı cihazda                                                                                                                                                            |
 | Fizik            | Oyun motoru ve hazır fizik kütüphanesi yok; saf TypeScript                                                                                                                                   |
 | Çizim            | `@shopify/react-native-skia` + `react-native-reanimated`                                                                                                                                     |
+| İkon             | Blender ile 3B: parlak zeminde 8 topu ve neon raf, zeminde yansımaları (önce koddan düz çizim vardı; iki 3B seçenekten bu seçildi)                                                           |
 | Ekran yönü       | Tüm uygulama yatay (önce sadece oyun ekranı yataydı; giriş ekranı da yatay istenince telefon her menüde dönmesin diye hepsi yatay yapıldı)                                                   |
 | Varsayılan tema  | Neon (diğerleri Aqua, Ruby, Chill)                                                                                                                                                           |
 | Dil              | Türkçe + İngilizce, ilk açılışta cihaz dili                                                                                                                                                  |
@@ -41,7 +42,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Ses ve titreşim: 6 ses efekti `scripts/generate-sounds.mjs` ile kod içinde sentezleniyor (dış ses dosyası yok); top, bant ve cep sesleri simülasyonun her karesindeki fizik olaylarından çalıyor, şiddet sese yansıyor; vuruş, cep, faul ve galibiyette titreşim; ayarlardan ikisi de kapatılabiliyor
 - Duraklat menüsü: devam et, maçı yeniden başlat, ana menü ve hızlı ayarlar (ses, titreşim, nişan yardımı); telefonun geri tuşu da menüyü açıyor, vuruş sürerken toplar duruyor
 - Nasıl oynanır ekranı: amaç, top grupları, kontroller, açılış, fauller ve maçın sonu; ana menüden ve duraklat menüsünden açılıyor
-- Görseller: uygulama ikonu, Android uyarlanabilir ve tek renkli ikonu, açılış ekranı ve favicon kendi yazdığımız betikle çiziliyor (`npm run images`); avatarlar ve rozetler ikon setiyle kalıyor
+- Görseller: uygulama ikonu, Android uyarlanabilir ve tek renkli ikonu, açılış ekranı ve favicon Blender'da 3B olarak render ediliyor; sahne `scripts/render-icons.py` betiğiyle koddan kuruluyor (`npm run images`); avatarlar ve rozetler ikon setiyle kalıyor
 - Belgeler: README (ekran görüntüleri, kurulum, mimari, veritabanı şeması), KAYNAKLAR.md (kütüphaneler, lisanslar, uyarlanan formüller), `docs/kod-anlatimi.md` (modül modül kod anlatımı ve olası sorular)
 - Görsel cilalama: dört tema emülatörde gözden geçirildi; Neon temada toplara ışıma, tüm temalarda topun cebe düşerken küçülüp kaybolması eklendi
 - Yatay düzen: tüm uygulama yatay; giriş ekranı iki sütun (solda logo, sağda düğmeler), oyuncu formu iki sütun, profil istatistikleri satırda beş kutu, kurallar metni okunur genişlikte
