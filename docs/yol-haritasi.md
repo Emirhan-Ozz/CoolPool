@@ -45,7 +45,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Görseller: uygulama ikonu, Android uyarlanabilir ve tek renkli ikonu, açılış ekranı ve favicon Blender'da 3B olarak render ediliyor; sahne `scripts/render-icons.py` betiğiyle koddan kuruluyor (`npm run images`); avatarlar ve rozetler ikon setiyle kalıyor
 - Belgeler: README (ekran görüntüleri, kurulum, mimari, veritabanı şeması), KAYNAKLAR.md (kütüphaneler, lisanslar, uyarlanan formüller), `docs/kod-anlatimi.md` (modül modül kod anlatımı ve olası sorular)
 - Görsel cilalama: dört tema emülatörde gözden geçirildi; Neon temada toplara ışıma, tüm temalarda topun cebe düşerken küçülüp kaybolması eklendi
-- Yatay düzen: tüm uygulama yatay; giriş ekranı iki sütun (solda logo, sağda düğmeler), oyuncu formu iki sütun, profil istatistikleri satırda beş kutu, kurallar metni okunur genişlikte
+- Yatay düzen: tüm uygulama yatay; giriş ekranında CoolPool logosu ortada, altında "Yeni maç" ve tek sıra hâlinde beş kısayol kutusu, oyuncu formu iki sütun, profil istatistikleri satırda beş kutu, kurallar metni okunur genişlikte
 
 ## Sıradakiler
 

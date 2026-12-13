@@ -424,17 +424,17 @@ Başarımlar iki tür bilgiye dayanıyor:
 
 expo-router dosya tabanlı çalışıyor: `app/` içindeki her dosya bir ekran, dosya yolu ekranın adresi. Köşeli parantezli dosyalar (`[id].tsx`) parametre alıyor.
 
-| Dosya                                                      | Ekran                                                          |
-| ---------------------------------------------------------- | -------------------------------------------------------------- |
-| `index.tsx`                                                | Ana menü                                                       |
-| `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                 |
-| `game.tsx`                                                 | Oyun                                                           |
-| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                              |
-| `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar |
-| `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                      |
-| `leaderboard.tsx`                                          | Liderlik tablosu                                               |
-| `how-to-play.tsx`                                          | Nasıl oynanır                                                  |
-| `settings.tsx`                                             | Tema, dil, oyun ayarları, verileri silme                       |
+| Dosya                                                      | Ekran                                                                                         |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `index.tsx`                                                | Ana menü: ortada logo, altında "Yeni maç" ve tek sıra hâlinde beş kısayol kutusu (`MenuTile`) |
+| `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                                                |
+| `game.tsx`                                                 | Oyun                                                                                          |
+| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                                                             |
+| `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar                                |
+| `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                                                     |
+| `leaderboard.tsx`                                          | Liderlik tablosu                                                                              |
+| `how-to-play.tsx`                                          | Nasıl oynanır                                                                                 |
+| `settings.tsx`                                             | Tema, dil, oyun ayarları, verileri silme                                                      |
 
 Ortak bileşenler `src/components` içinde:
 
