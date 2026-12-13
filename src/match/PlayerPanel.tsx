@@ -36,7 +36,13 @@ export function PlayerPanel({ player, group, ballsOnTable, active, onEight }: Pl
     >
       <View style={styles.header}>
         <Avatar avatarKey={player.avatarKey} color={player.color} size={32} />
-        <AppText variant="label" numberOfLines={1} style={styles.name}>
+        <AppText
+          variant="label"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+          style={styles.name}
+        >
           {player.name}
         </AppText>
       </View>

@@ -28,7 +28,7 @@ import { toFinishedMatch, type MatchPlayers } from './finishedMatch';
 
 export function useMatch(
   players: MatchPlayers,
-  onFinished: (match: FinishedMatch, highlights: MatchHighlights) => void,
+  onFinished: (match: FinishedMatch, highlights: MatchHighlights, ballsLeft: number[]) => void,
 ) {
   const table = useTableSimulation();
   const { play, vibrate } = useFeedback();
@@ -90,7 +90,16 @@ export function useMatch(
 
           announceResult(judged.state, judged.outcome);
           const finished = toFinishedMatch(players, judged.state, startedAt, Date.now());
-          if (finished) onFinished(finished, nextHighlights);
+          if (finished) {
+            const pocketed = new Set(
+              events.flatMap((event) => (event.type === 'pocketed' ? [event.ball] : [])),
+            );
+            onFinished(
+              finished,
+              nextHighlights,
+              ballsOnTable.filter((ball) => !pocketed.has(ball)),
+            );
+          }
         },
         playFrame,
       );

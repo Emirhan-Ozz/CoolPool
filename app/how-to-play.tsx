@@ -22,6 +22,7 @@ const SECTIONS: Section[] = [
       { icon: 'crosshairs', text: 'howTo.controls.spin' },
       { icon: 'hand-back-right', text: 'howTo.controls.ballInHand' },
       { icon: 'pause', text: 'howTo.controls.pause' },
+      { icon: 'robot-happy', text: 'howTo.controls.cpu' },
     ],
   },
   {

@@ -1,9 +1,10 @@
 import { router, useIsFocused, useLocalSearchParams, usePreventRemove } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { MatchHighlights } from '@/achievements/achievementRules';
+import { MAX_LEVEL, MIN_LEVEL, planCpuShot } from '@/ai/cpuPlayer';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -13,6 +14,7 @@ import type { FinishedMatch } from '@/db/repositories/matchRepository';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
 import { useTranslation } from '@/i18n/useTranslation';
+import { cpuOpponent, toCpuMatch } from '@/match/cpuMatch';
 import type { MatchPlayers } from '@/match/finishedMatch';
 import { MatchOverDialog } from '@/match/MatchOverDialog';
 import { PauseMenu } from '@/match/PauseMenu';
@@ -23,7 +25,7 @@ import { useMatch } from '@/match/useMatch';
 import { CUE_BALL } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
 import { predictShot } from '@/physics/prediction';
-import type { TipOffset } from '@/physics/strike';
+import type { Strike, TipOffset } from '@/physics/strike';
 import { distance, length, subtract, vec, type Vec2 } from '@/physics/vector';
 import { PoolTable } from '@/render/PoolTable';
 import { createTableLayout } from '@/render/tableLayout';
@@ -34,6 +36,9 @@ import { useTheme } from '@/theme/useTheme';
 
 const NO_SPIN: TipOffset = { side: 0, vertical: 0 };
 const GRAB_DISTANCE_PX = 36;
+const CPU_THINK_MS = 700;
+const CPU_AIM_MS = 900;
+const CPU_INDEX = 1;
 
 function PauseButton({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
@@ -57,7 +62,7 @@ function PauseButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-function Match({ players }: { players: MatchPlayers }) {
+function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number | null }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const repositories = useRepositories();
@@ -76,13 +81,20 @@ function Match({ players }: { players: MatchPlayers }) {
   const matchNumber = useRef(0);
 
   const saveMatch = useCallback(
-    (match: FinishedMatch, highlights: MatchHighlights) => {
+    (match: FinishedMatch, highlights: MatchHighlights, ballsLeft: number[]) => {
       const savingMatch = matchNumber.current;
       const isCurrent = () => savingMatch === matchNumber.current;
       setSaveFailed(false);
       setUnlocked([]);
-      saveMatchResult(repositories, match, highlights)
-        .then(({ matchId }) => repositories.achievements.listForMatch(matchId))
+      const saved =
+        cpuLevel === null
+          ? saveMatchResult(repositories, match, highlights).then(({ matchId }) =>
+              repositories.achievements.listForMatch(matchId),
+            )
+          : repositories.cpuMatches
+              .save(toCpuMatch(match, cpuLevel, ballsLeft))
+              .then((): MatchAchievement[] => []);
+      saved
         .then((achievements) => {
           if (isCurrent()) setUnlocked(achievements);
         })
@@ -90,7 +102,7 @@ function Match({ players }: { players: MatchPlayers }) {
           if (isCurrent()) setSaveFailed(true);
         });
     },
-    [repositories],
+    [repositories, cpuLevel],
   );
   const {
     balls,
@@ -134,8 +146,38 @@ function Match({ players }: { players: MatchPlayers }) {
   const layout = useMemo(() => createTableLayout(area.width, area.height), [area]);
   const ballsOnTable = balls.filter((ball) => !ball.pocketed).map((ball) => ball.number);
   const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
-  const canAim = !isMoving && !isOver && cueBall !== undefined;
-  const prediction = useMemo(() => (canAim ? predictShot(balls, aim) : null), [canAim, balls, aim]);
+  const isCpuTurn = cpuLevel !== null && state.turn === CPU_INDEX && !isOver;
+  const showAim = !isMoving && !isOver && cueBall !== undefined;
+  const canAim = showAim && !isCpuTurn;
+  const prediction = useMemo(
+    () => (showAim ? predictShot(balls, aim) : null),
+    [showAim, balls, aim],
+  );
+  const aimCpuShot = useEffectEvent((level: number) => {
+    const plan = planCpuShot(balls, state, level);
+    if (plan.placement) placeBall(CUE_BALL, plan.placement);
+    setAim(plan.strike.direction);
+    setPower(plan.strike.power);
+    return plan.strike;
+  });
+
+  const fireCpuShot = useEffectEvent((strike: Strike) => {
+    shoot(strike);
+    setPower(0);
+  });
+
+  useEffect(() => {
+    if (!isCpuTurn || isMoving || paused || !isFocused || cpuLevel === null) return;
+    let shotTimer: ReturnType<typeof setTimeout> | undefined;
+    const thinkTimer = setTimeout(() => {
+      const strike = aimCpuShot(cpuLevel);
+      shotTimer = setTimeout(() => fireCpuShot(strike), CPU_AIM_MS);
+    }, CPU_THINK_MS);
+    return () => {
+      clearTimeout(thinkTimer);
+      clearTimeout(shotTimer);
+    };
+  }, [isCpuTurn, isMoving, paused, isFocused, cpuLevel, state]);
 
   usePreventRemove(!isOver && !leaving, ({ repeat }) => {
     setPendingLeave({ repeat });
@@ -222,7 +264,7 @@ function Match({ players }: { players: MatchPlayers }) {
                 colors={theme.table}
                 balls={balls}
                 frames={frames}
-                aim={canAim ? aim : null}
+                aim={showAim ? aim : null}
                 power={power}
                 prediction={prediction}
                 showPaths={aimAssist}
@@ -280,17 +322,36 @@ function PlayersMissing() {
 }
 
 export default function GameScreen() {
-  const { player1, player2 } = useLocalSearchParams<{ player1?: string; player2?: string }>();
-  const { players: repository } = useRepositories();
+  const { player1, player2, level } = useLocalSearchParams<{
+    player1?: string;
+    player2?: string;
+    level?: string;
+  }>();
+  const { players: repository, accounts } = useRepositories();
+  const { t } = useTranslation();
   const [players, setPlayers] = useState<MatchPlayers | 'missing' | null>(null);
+  const cpuLevel = level === undefined ? null : Number(level);
+  const validLevel =
+    cpuLevel === null ||
+    (Number.isInteger(cpuLevel) && cpuLevel >= MIN_LEVEL && cpuLevel <= MAX_LEVEL);
+  const cpuName = cpuLevel === null ? '' : t('cpu.name', { level: cpuLevel });
 
   useEffect(() => {
-    const ids = [Number(player1), Number(player2)];
-    const validIds = ids.every(Number.isInteger) && ids[0] !== ids[1];
+    const ids = cpuLevel === null ? [Number(player1), Number(player2)] : [Number(player1)];
+    const validIds = validLevel && ids.every(Number.isInteger) && ids[0] !== ids[1];
     let active = true;
 
-    Promise.all(ids.map((id) => (validIds ? repository.getById(id) : null)))
-      .then(([first, second]) => (first && second ? ([first, second] as MatchPlayers) : null))
+    const load = async (): Promise<MatchPlayers | null> => {
+      if (!validIds) return null;
+      if (cpuLevel !== null) {
+        const player = (await accounts.isAccount(ids[0])) ? await repository.getById(ids[0]) : null;
+        return player ? [player, cpuOpponent(cpuName)] : null;
+      }
+      const [first, second] = await Promise.all(ids.map((id) => repository.getById(id)));
+      return first && second ? [first, second] : null;
+    };
+
+    load()
       .catch(() => null)
       .then((found) => {
         if (active) setPlayers(found ?? 'missing');
@@ -298,10 +359,10 @@ export default function GameScreen() {
     return () => {
       active = false;
     };
-  }, [player1, player2, repository]);
+  }, [player1, player2, cpuLevel, validLevel, cpuName, repository, accounts]);
 
   if (players === 'missing') return <PlayersMissing />;
-  return players ? <Match players={players} /> : null;
+  return players ? <Match players={players} cpuLevel={cpuLevel} /> : null;
 }
 
 const styles = StyleSheet.create({

@@ -1,11 +1,16 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+
+import { useSession } from '@/account/SessionProvider';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
+import { useRepositories } from '@/db/DatabaseProvider';
+import { useFocusedQuery } from '@/db/useFocusedQuery';
 import { useFeedback } from '@/feedback/useFeedback';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useSettings } from '@/settings/SettingsProvider';
@@ -40,6 +45,42 @@ function MenuTile({ label, icon, href }: MenuTileProps) {
   );
 }
 
+function AccountChip() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { accountId } = useSession();
+  const { players } = useRepositories();
+  const account = useFocusedQuery(
+    useCallback(
+      () => (accountId === null ? Promise.resolve(null) : players.getById(accountId)),
+      [players, accountId],
+    ),
+  );
+  const label = account?.name ?? t('menu.signIn');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={account ? `${t('account.title')}: ${label}` : label}
+      onPress={() => router.push('/account')}
+      style={({ pressed }) => [
+        styles.chip,
+        { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Icon
+        name={account ? 'account-circle' : 'login'}
+        size={22}
+        color={account ? account.color : theme.text}
+      />
+      <AppText variant="label" numberOfLines={1}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
 export default function MenuScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -48,6 +89,7 @@ export default function MenuScreen() {
 
   return (
     <Screen background={art.background}>
+      <AccountChip />
       <View style={styles.content}>
         <View style={styles.brand}>
           <Image source={art.logo} style={styles.logo} contentFit="contain" accessible={false} />
@@ -61,12 +103,22 @@ export default function MenuScreen() {
         </View>
 
         <View style={styles.actions}>
-          <View style={styles.primary}>
-            <Button
-              label={t('menu.newMatch')}
-              icon="billiards"
-              onPress={() => router.push('/match/new')}
-            />
+          <View style={styles.modes}>
+            <View style={styles.mode}>
+              <Button
+                label={t('menu.vsComputer')}
+                icon="robot-happy"
+                onPress={() => router.push('/cpu')}
+              />
+            </View>
+            <View style={styles.mode}>
+              <Button
+                label={t('menu.twoPlayers')}
+                icon="account-multiple"
+                variant="secondary"
+                onPress={() => router.push('/match/new')}
+              />
+            </View>
           </View>
           <View style={styles.tiles}>
             <MenuTile label={t('menu.history')} icon="history" href="/history" />
@@ -94,7 +146,22 @@ const styles = StyleSheet.create({
   logo: { width: 120, height: 120, marginVertical: -18 },
   title: { fontSize: 52, lineHeight: 64, fontWeight: '900', paddingHorizontal: 16 },
   actions: { width: '100%', maxWidth: 760, alignItems: 'center', gap: 16 },
-  primary: { width: '100%', maxWidth: 360 },
+  modes: { flexDirection: 'row', width: '100%', maxWidth: 620, gap: 16 },
+  mode: { flex: 1 },
+  chip: {
+    position: 'absolute',
+    top: 12,
+    right: 16,
+    zIndex: 1,
+    maxWidth: 220,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 1,
+  },
   tiles: { flexDirection: 'row', alignSelf: 'stretch', gap: 12 },
   tile: {
     flex: 1,
