@@ -149,8 +149,8 @@ def ball_material(mono):
     return material
 
 
-def add_ball(mono):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=BALL_R, location=(0, 0, BALL_Z))
+def add_ball(mono, z=BALL_Z):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=BALL_R, location=(0, 0, z))
     ball = bpy.context.object
     bpy.ops.object.shade_smooth()
     ball.rotation_euler = (math.radians(-8), 0, math.radians(10))
@@ -488,7 +488,7 @@ def menu_logo(name, theme, size):
         scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
         if transparent:
             scene.cycles.samples = 8
-        add_ball(mono=False)
+        add_ball(mono=False, z=TRI_Z)
         add_rack(mono=False, lift=0, accent=accent, strength=theme["neon"])
         add_lights(accent)
         add_front_camera(2.8)
