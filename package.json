@@ -46,7 +46,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "sounds": "node scripts/generate-sounds.mjs",
-    "images": "node scripts/generate-images.mjs"
+    "images": "blender -b --factory-startup -P scripts/render-icons.py"
   },
   "private": true,
   "overrides": {
