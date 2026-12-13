@@ -475,7 +475,7 @@ Testler Jest ile, `npm test` komutuyla çalışıyor. 13 dosyada 84 test var.
 
 ## 14. Ses ve görsel üreten betikler
 
-Projede dışarıdan alınmış ses ya da görsel dosyası yok; ikisi de koddan üretiliyor.
+Projede dışarıdan alınmış ses ya da görsel dosyası yok; ikisi de betiklerle üretiliyor.
 
 ### `scripts/generate-sounds.mjs`
 
@@ -490,14 +490,26 @@ Her ses, kısa sürede sönen sinüs dalgaları ve filtrelenmiş gürültünün 
 
 Gürültü, tohumlu bir rastgele sayı üreteciyle üretiliyor; betik her çalıştığında birebir aynı dosyaları yazıyor. Sesler 44,1 kHz, 16 bit WAV olarak `assets/sounds/` içine kaydediliyor.
 
-### `scripts/generate-images.mjs`
+### `scripts/render-icons.py`
 
-Uygulama ikonunu, Android'in uyarlanabilir ve tek renkli ikonunu, açılış görselini ve favicon'u çiziyor:
+Uygulama ikonunu, Android'in uyarlanabilir ve tek renkli ikonunu, açılış görselini ve favicon'u [Blender](https://www.blender.org/) ile üretiyor. Betik Blender'ın Python arayüzüyle çalışıyor; Blender ekranı açılmadan arka planda çalıştırılıyor (`blender -b --factory-startup -P scripts/render-icons.py`, kısaca `npm run images`). Sahnede elle yapılmış hiçbir şey yok; her şey koddan kuruluyor:
 
-- **Şekiller işaretli mesafe fonksiyonlarıyla tanımlı:** Her piksel için o pikselin şeklin kenarına uzaklığı hesaplanıyor. Uzaklık negatifse piksel şeklin içinde. Kenardaki pikseller uzaklığa göre kısmen boyandığı için kenarlar pürüzsüz çıkıyor (kenar yumuşatma).
-- **Neon raf:** Köşeleri yuvarlatılmış bir üçgenin kenar çizgisi. Ortası daha açık renkli. Etrafındaki ışıma, uzaklıkla üstel olarak sönen yarı saydam pembe.
-- **8 numaralı top:** Her piksel için kürenin o noktadaki normal vektörü hesaplanıp ışık yönüyle aydınlatılıyor (Blinn-Phong). Kenarına pembe bir yansıma ekleniyor. "8" rakamı üst üste iki halkadan oluşuyor.
-- **PNG:** Betik PNG dosyasını da kendisi yazıyor: dosya imzası, başlık, zlib ile sıkıştırılmış piksel satırları ve her bölümün CRC-32 sağlaması.
+- **8 numaralı top:** Pürüzsüz bir küre. Siyah gövde ile beyaz daire aynı malzemede: kürenin kendi koordinatlarında kameraya bakan yön belli bir eşiği geçince renk beyaza dönüyor. Üstünde ince, parlak bir vernik katmanı (coat) var. "8" rakamı bir yazı nesnesi; ağa (mesh) çevrilip sıklaştırılıyor ve küre yüzeyine yapıştırılıyor (shrinkwrap), böylece topun eğimini izliyor.
+- **Neon raf:** Köşeleri yuvarlatılmış üçgen bir eğri. Kalınlık verilince tüpe dönüşüyor. Malzemesi kendi ışığını yayan pembe (Neon temanın `#ff2bd6` rengi). Blender renkleri doğrusal uzayda hesapladığı için bu renk önce sRGB'den doğrusala çevriliyor.
+- **Zemin ve ışık:** Hafif pürüzlü, çok koyu, parlak bir zemin; top ve raf bunun üzerinde yansıyor. Bir ana ışık topun parlamasını, pembe ve zayıf bir ikinci ışık topun kenarındaki yansımayı veriyor. Arka plan ortası hafif mor, kenarlara doğru kararan bir düzlem.
+- **Render:** Cycles motoru ve gürültü giderme. Neonun etrafındaki ışıma, render'dan sonra kompozitördeki "Bloom" etkisiyle ekleniyor.
+- **Son işlem:** PNG kaydedildikten sonra pikseller numpy ile okunuyor. Kenarlar, uygulamanın arka plan rengine (`#0a0a14`) yumuşak bir geçişle (smoothstep) karartılıyor; böylece açılış görseli açılış ekranının zeminiyle dikişsiz birleşiyor.
+
+Her dosya ayrı bir sahne olarak render ediliyor:
+
+| Dosya                         | Ne                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon.png`                    | Parlak zeminli 3B ikon, 1024 piksel                                                                                                   |
+| `splash-icon.png`             | Aynı görüntü; kenarları tamamen arka plan rengine dönüyor                                                                             |
+| `android-icon-background.png` | Aynı sahne, kamera biraz geride. Android ikonu daire ya da yuvarlak kare olarak kestiği için her şey ortadaki güvenli alanda kalıyor. |
+| `android-icon-foreground.png` | Tamamen saydam. Görüntünün tamamı arka plan katmanında.                                                                               |
+| `android-icon-monochrome.png` | Android 13'ün temalı ikonları için önden, düz bir siluet: raf ve top beyaz, topun dairesi boş, "8" beyaz                              |
+| `favicon.png`                 | İkonun 48 piksele küçültülmüşü                                                                                                        |
 
 ## 15. Sorulabilecek sorular
 

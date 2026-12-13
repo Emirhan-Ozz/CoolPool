@@ -88,14 +88,14 @@ npx expo start --localhost
 
 **Diğer komutlar:**
 
-| Komut               | Ne yapar                                                            |
-| ------------------- | ------------------------------------------------------------------- |
-| `npm test`          | 84 birim testini çalıştırır                                         |
-| `npm run typecheck` | TypeScript tip kontrolü                                             |
-| `npm run lint`      | ESLint                                                              |
-| `npm run format`    | Prettier ile biçimlendirme                                          |
-| `npm run sounds`    | Ses efektlerini `assets/sounds/` içine yeniden üretir               |
-| `npm run images`    | Uygulama ikonunu ve açılış görselini `assets/` içine yeniden üretir |
+| Komut               | Ne yapar                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`          | 84 birim testini çalıştırır                                                                                              |
+| `npm run typecheck` | TypeScript tip kontrolü                                                                                                  |
+| `npm run lint`      | ESLint                                                                                                                   |
+| `npm run format`    | Prettier ile biçimlendirme                                                                                               |
+| `npm run sounds`    | Ses efektlerini `assets/sounds/` içine yeniden üretir                                                                    |
+| `npm run images`    | Uygulama ikonunu ve açılış görselini Blender ile `assets/` içine yeniden üretir (Blender kurulu ve PATH üzerinde olmalı) |
 
 ## Klasör yapısı
 
@@ -261,7 +261,7 @@ Kullanılan tüm kütüphaneler, lisansları ve dış kaynaklar [KAYNAKLAR.md](K
 - Tüm kütüphaneler açık kaynak (MIT; TypeScript Apache-2.0).
 - **Sesler ve görseller dışarıdan alınmadı:**
   - 6 ses efekti `scripts/generate-sounds.mjs` ile kodda sentezlendi.
-  - Uygulama ikonu ve açılış görseli `scripts/generate-images.mjs` ile çizildi.
+  - Uygulama ikonu ve açılış görseli `scripts/render-icons.py` betiğiyle Blender'da 3B olarak modellenip render edildi.
   - Masa, toplar ve isteka uygulama içinde Skia ile çiziliyor.
 - **İkonlar:** Material Community Icons (Apache-2.0).
 - **8 top kuralları:** World Pool-Billiard Association (WPA) kurallarını temel alıyor.

@@ -66,12 +66,12 @@ Veritabanı testleri, Node.js'in yerleşik [`node:sqlite`](https://nodejs.org/ap
 
 Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 
-| Varlık                                                                            | Nasıl üretildi                                                                                                                           |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Masa, toplar, isteka, nişan çizgisi                                               | Uygulama içinde Skia ile koddan çiziliyor (`src/render/`)                                                                                |
-| Uygulama ikonu, Android uyarlanabilir ve tek renkli ikon, açılış görseli, favicon | `scripts/generate-images.mjs` betiği şekilleri matematiksel tanımlarından piksel piksel çiziyor ve PNG olarak yazıyor (`npm run images`) |
-| 6 ses efekti (vuruş, top, bant, cep, faul, galibiyet)                             | `scripts/generate-sounds.mjs` betiği sinüs dalgaları ve gürültüyle sentezleyip WAV olarak yazıyor (`npm run sounds`)                     |
-| Avatarlar, başarım rozetleri                                                      | Material Design Icons ikonları, oyuncunun seçtiği renkle                                                                                 |
+| Varlık                                                                            | Nasıl üretildi                                                                                                                                                                              |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Masa, toplar, isteka, nişan çizgisi                                               | Uygulama içinde Skia ile koddan çiziliyor (`src/render/`)                                                                                                                                   |
+| Uygulama ikonu, Android uyarlanabilir ve tek renkli ikon, açılış görseli, favicon | `scripts/render-icons.py` betiği sahneyi (8 topu, neon raf, parlak zemin, ışıklar) [Blender](https://www.blender.org/) içinde koddan kuruyor ve Cycles ile render ediyor (`npm run images`) |
+| 6 ses efekti (vuruş, top, bant, cep, faul, galibiyet)                             | `scripts/generate-sounds.mjs` betiği sinüs dalgaları ve gürültüyle sentezleyip WAV olarak yazıyor (`npm run sounds`)                                                                        |
+| Avatarlar, başarım rozetleri                                                      | Material Design Icons ikonları, oyuncunun seçtiği renkle                                                                                                                                    |
 
 ## Tasarım
 
@@ -98,16 +98,15 @@ Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 
 ## Uyarlanan formüller ve algoritmalar
 
-| Nerede                                   | Ne                                                              | Kaynak                                                                                                                                                               |
-| ---------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/generate-images.mjs`            | Eşkenar üçgenin işaretli mesafe fonksiyonu (`triangleDistance`) | Inigo Quilez, [2D distance functions](https://iquilezles.org/articles/distfunctions2d), "Equilateral Triangle - exact". GLSL'den JavaScript'e uyarlandı.             |
-| `scripts/generate-images.mjs`            | Topun ışıklandırması (yarı vektörlü parlama)                    | Blinn-Phong yansıma modeli, [Wikipedia](https://en.wikipedia.org/wiki/Blinn%E2%80%93Phong_reflection_model)                                                          |
-| `scripts/generate-images.mjs`            | PNG dosya yapısı ve CRC-32                                      | W3C, [PNG Specification](https://www.w3.org/TR/png/). Sıkıştırma Node.js'in yerleşik `zlib` modülüyle.                                                               |
-| `scripts/generate-sounds.mjs`            | Tohumlu rastgele sayı üreteci (1664525, 1013904223 sabitleri)   | [Doğrusal eşlik üreteci](https://en.wikipedia.org/wiki/Linear_congruential_generator), Numerical Recipes sabitleri                                                   |
-| `scripts/generate-sounds.mjs`            | WAV dosya yapısı                                                | [WAV](https://en.wikipedia.org/wiki/WAV) (RIFF, 16 bit PCM)                                                                                                          |
-| `src/game/rack.ts`                       | Rafın karıştırılması                                            | [Fisher–Yates karıştırması](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle)                                                                              |
-| `src/physics/prediction.ts`              | Nişan çizgisinin ilk değeceği topu bulma                        | Işın ile daire kesişimi (ikinci derece denklemin çözümü)                                                                                                             |
-| `src/db/repositories/statsRepository.ts` | Galibiyet serilerinin tek SQL sorgusunda hesaplanması           | "Gaps and islands" tekniği: `ROW_NUMBER() OVER` farkıyla ardışık galibiyetleri gruplama. [SQLite pencere fonksiyonları](https://www.sqlite.org/windowfunctions.html) |
+| Nerede                                   | Ne                                                            | Kaynak                                                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/render-icons.py`                | sRGB renk değerini doğrusal renge çevirme (`to_linear`)       | [sRGB](https://en.wikipedia.org/wiki/SRGB) transfer fonksiyonu                                                                                                       |
+| `scripts/render-icons.py`                | Kenarların arka plan rengine yumuşak geçişi                   | [Smoothstep](https://en.wikipedia.org/wiki/Smoothstep)                                                                                                               |
+| `scripts/generate-sounds.mjs`            | Tohumlu rastgele sayı üreteci (1664525, 1013904223 sabitleri) | [Doğrusal eşlik üreteci](https://en.wikipedia.org/wiki/Linear_congruential_generator), Numerical Recipes sabitleri                                                   |
+| `scripts/generate-sounds.mjs`            | WAV dosya yapısı                                              | [WAV](https://en.wikipedia.org/wiki/WAV) (RIFF, 16 bit PCM)                                                                                                          |
+| `src/game/rack.ts`                       | Rafın karıştırılması                                          | [Fisher–Yates karıştırması](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle)                                                                              |
+| `src/physics/prediction.ts`              | Nişan çizgisinin ilk değeceği topu bulma                      | Işın ile daire kesişimi (ikinci derece denklemin çözümü)                                                                                                             |
+| `src/db/repositories/statsRepository.ts` | Galibiyet serilerinin tek SQL sorgusunda hesaplanması         | "Gaps and islands" tekniği: `ROW_NUMBER() OVER` farkıyla ardışık galibiyetleri gruplama. [SQLite pencere fonksiyonları](https://www.sqlite.org/windowfunctions.html) |
 
 ## Belgeler
 
@@ -122,4 +121,5 @@ Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 - [Node.js](https://nodejs.org), npm
 - [Android Studio](https://developer.android.com/studio) emülatörü ve `adb`
 - [Expo Go](https://expo.dev/go)
+- [Blender](https://www.blender.org/) 5.3 (GPL-3.0): uygulama ikonu ve açılış görselinin 3B render'ı. Uygulamanın içinde Blender kodu yok; yalnızca ürettiği PNG dosyaları var. Blender'ın lisansı ürettiği görselleri kapsamıyor.
 - [Git](https://git-scm.com) ve [GitHub](https://github.com)
