@@ -73,15 +73,22 @@ function Match({ players }: { players: MatchPlayers }) {
   const [paused, setPaused] = useState(false);
   const isFocused = useIsFocused();
   const touchMode = useRef<'aim' | 'place'>('aim');
+  const matchNumber = useRef(0);
 
   const saveMatch = useCallback(
     (match: FinishedMatch, highlights: MatchHighlights) => {
+      const savingMatch = matchNumber.current;
+      const isCurrent = () => savingMatch === matchNumber.current;
       setSaveFailed(false);
       setUnlocked([]);
       saveMatchResult(repositories, match, highlights)
         .then(({ matchId }) => repositories.achievements.listForMatch(matchId))
-        .then(setUnlocked)
-        .catch(() => setSaveFailed(true));
+        .then((achievements) => {
+          if (isCurrent()) setUnlocked(achievements);
+        })
+        .catch(() => {
+          if (isCurrent()) setSaveFailed(true);
+        });
     },
     [repositories],
   );
@@ -101,6 +108,7 @@ function Match({ players }: { players: MatchPlayers }) {
   const names: [string, string] = [players[0].name, players[1].name];
 
   const startRematch = () => {
+    matchNumber.current += 1;
     setUnlocked([]);
     setSaveFailed(false);
     rematch();
@@ -118,6 +126,7 @@ function Match({ players }: { players: MatchPlayers }) {
   };
 
   const restartMatch = () => {
+    matchNumber.current += 1;
     resume();
     restart();
   };
