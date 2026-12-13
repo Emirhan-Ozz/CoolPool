@@ -1,5 +1,6 @@
 import math
 import os
+import sys
 
 import bpy
 import numpy as np
@@ -14,10 +15,33 @@ TRI_CORNER = 0.24
 TRI_Y = 0.35
 TRI_Z = 0.08
 SAMPLES = 192
+THEMES = {
+    "neon": {"accent": "#ff2bd6", "top": "#1c0b30", "bottom": "#04040a", "neon": 9.0},
+    "aqua": {"accent": "#29b6f6", "top": "#063556", "bottom": "#021a2e", "neon": 5.0},
+    "ruby": {"accent": "#d65d6e", "top": "#3a1f27", "bottom": "#160d10", "neon": 5.0},
+    "chill": {"accent": "#d97757", "top": "#35302b", "bottom": "#191817", "neon": 5.0},
+}
+BALL_COLORS = {
+    1: "#f2c200",
+    2: "#1f4fd1",
+    3: "#d42222",
+    4: "#5b2a9e",
+    5: "#f07a12",
+    6: "#14833f",
+    7: "#7a1c1c",
+}
 
 
 def to_linear(channel):
     return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+
+def hex_color(value):
+    return tuple(int(value[index : index + 2], 16) / 255 for index in (1, 3, 5))
+
+
+def linear_hex(value, scale=1.0):
+    return tuple(to_linear(channel) * scale for channel in hex_color(value))
 
 
 def emission_material(name, color, strength):
@@ -33,7 +57,7 @@ def emission_material(name, color, strength):
     return material
 
 
-def setup_scene(size, transparent, mono):
+def setup_scene(size, transparent, mono, height=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -41,7 +65,7 @@ def setup_scene(size, transparent, mono):
     scene.cycles.samples = 16 if mono else SAMPLES
     scene.cycles.use_denoising = True
     scene.render.resolution_x = size
-    scene.render.resolution_y = size
+    scene.render.resolution_y = height or size
     scene.render.film_transparent = transparent
     scene.view_settings.view_transform = "Standard" if mono else "AgX"
     if not mono:
@@ -177,7 +201,7 @@ def rack_points():
     return points
 
 
-def add_rack(mono, lift):
+def add_rack(mono, lift, accent=ACCENT, strength=9):
     curve = bpy.data.curves.new("Rack", "CURVE")
     curve.dimensions = "3D"
     curve.bevel_depth = 0.045
@@ -190,11 +214,11 @@ def add_rack(mono, lift):
     spline.use_cyclic_u = True
     rack = bpy.data.objects.new("Rack", curve)
     bpy.context.scene.collection.objects.link(rack)
-    color = (1, 1, 1) if mono else tuple(to_linear(channel) for channel in ACCENT)
-    curve.materials.append(emission_material("Neon", color, 1 if mono else 9))
+    color = (1, 1, 1) if mono else tuple(to_linear(channel) for channel in accent)
+    curve.materials.append(emission_material("Neon", color, 1 if mono else strength))
 
 
-def add_lights():
+def add_lights(accent=ACCENT):
     bpy.ops.object.light_add(type="AREA", location=(-1.6, -2.4, 2.2), rotation=(math.radians(50), 0, math.radians(-35)))
     key = bpy.context.object.data
     key.energy = 320
@@ -203,7 +227,7 @@ def add_lights():
     bpy.ops.object.light_add(type="AREA", location=(1.8, -1.2, -1.4), rotation=(math.radians(120), 0, math.radians(55)))
     rim = bpy.context.object.data
     rim.energy = 10
-    rim.color = ACCENT
+    rim.color = accent
     rim.size = 1.0
     rim.shape = "DISK"
 
@@ -240,15 +264,15 @@ def add_front_camera(scale):
     bpy.context.scene.camera = camera
 
 
-def add_bloom(scene):
+def add_bloom(scene, strength=0.55, size=0.65):
     tree = bpy.data.node_groups.new("Bloom", "CompositorNodeTree")
     tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     layers = tree.nodes.new("CompositorNodeRLayers")
     glare = tree.nodes.new("CompositorNodeGlare")
     glare.inputs["Type"].default_value = "Bloom"
     glare.inputs["Threshold"].default_value = 1.4
-    glare.inputs["Strength"].default_value = 0.55
-    glare.inputs["Size"].default_value = 0.65
+    glare.inputs["Strength"].default_value = strength
+    glare.inputs["Size"].default_value = size
     output = tree.nodes.new("NodeGroupOutput")
     tree.links.new(layers.outputs["Image"], glare.inputs["Image"])
     tree.links.new(glare.outputs["Image"], output.inputs[0])
@@ -332,9 +356,197 @@ def write_transparent(name, size):
     image.save()
 
 
-icon = render_glossy("icon.png", 1024, 85, fade_edges(0.9, 1.45))
-render_glossy("splash-icon.png", 1024, 85, fade_edges(0.62, 1.0))
-render_glossy("android-icon-background.png", 1024, 68, fade_edges(0.75, 1.4))
-render_monochrome("android-icon-monochrome.png", 1024, 3.7)
-write_transparent("android-icon-foreground.png", 1024)
-write_favicon(icon, "favicon.png", 48)
+def pool_ball_material(number):
+    material = bpy.data.materials.new(f"Ball{number}")
+    material.use_nodes = True
+    tree = material.node_tree
+    bsdf = tree.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.1
+    bsdf.inputs["Coat Weight"].default_value = 1.0
+    bsdf.inputs["Coat Roughness"].default_value = 0.03
+    color = (*linear_hex(BALL_COLORS[number if number < 8 else number - 8]), 1)
+    if number < 9:
+        bsdf.inputs["Base Color"].default_value = color
+        return material
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    normalize = tree.nodes.new("ShaderNodeVectorMath")
+    normalize.operation = "NORMALIZE"
+    separate = tree.nodes.new("ShaderNodeSeparateXYZ")
+    absolute = tree.nodes.new("ShaderNodeMath")
+    absolute.operation = "ABSOLUTE"
+    band = tree.nodes.new("ShaderNodeMath")
+    band.operation = "LESS_THAN"
+    band.inputs[1].default_value = 0.5
+    mix = tree.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["A"].default_value = (0.9, 0.88, 0.82, 1)
+    mix.inputs["B"].default_value = color
+    tree.links.new(coords.outputs["Object"], normalize.inputs[0])
+    tree.links.new(normalize.outputs["Vector"], separate.inputs[0])
+    tree.links.new(separate.outputs["Z"], absolute.inputs[0])
+    tree.links.new(absolute.outputs[0], band.inputs[0])
+    tree.links.new(band.outputs[0], mix.inputs["Factor"])
+    tree.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    return material
+
+
+def add_pool_ball(number, x, y, radius, tilt):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=radius, location=(x, y, radius))
+    ball = bpy.context.object
+    bpy.ops.object.shade_smooth()
+    ball.rotation_euler = tuple(math.radians(angle) for angle in tilt)
+    ball.data.materials.append(pool_ball_material(number))
+
+
+def add_glossy_floor(color, roughness):
+    material = bpy.data.materials.new("Floor")
+    material.use_nodes = True
+    bsdf = material.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*color, 1)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
+    bpy.context.object.data.materials.append(material)
+
+
+def add_tube(start, end, radius, color, strength):
+    curve = bpy.data.curves.new("Tube", "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 6
+    spline = curve.splines.new("POLY")
+    spline.points.add(1)
+    spline.points[0].co = (*start, 1)
+    spline.points[1].co = (*end, 1)
+    tube = bpy.data.objects.new("Tube", curve)
+    bpy.context.scene.collection.objects.link(tube)
+    curve.materials.append(emission_material("Tube", color, strength))
+
+
+def add_wall(color):
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 14, 0), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(emission_material("Wall", color, 1))
+
+
+def menu_background(name, theme, width, height):
+    accent = linear_hex(theme["accent"])
+    scene = setup_scene(width, transparent=False, mono=False, height=height)
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (*linear_hex(theme["bottom"]), 1)
+    add_wall(linear_hex(theme["top"], 0.55))
+    add_glossy_floor(linear_hex(theme["bottom"], 0.6), 0.2)
+    add_tube((-30, 12, 0.75), (30, 12, 0.75), 0.05, accent, theme["neon"])
+    layout = [
+        (1, -4.6, 0.4, (20, 40, 10)),
+        (11, -3.2, 2.2, (60, 10, 30)),
+        (5, -5.6, 3.6, (10, 70, 0)),
+        (14, -2.3, 4.8, (80, 20, 40)),
+        (3, 4.2, 0.2, (30, 20, 60)),
+        (12, 5.3, 2.0, (70, 0, 20)),
+        (6, 3.0, 3.4, (20, 50, 10)),
+        (10, 6.2, 4.4, (60, 30, 80)),
+    ]
+    for number, x, y, tilt in layout:
+        add_pool_ball(number, x, y, 0.32, tilt)
+    bpy.ops.object.light_add(type="AREA", location=(0, -16, 9), rotation=(math.radians(55), 0, 0))
+    top = bpy.context.object.data
+    top.energy = 3000
+    top.size = 5
+    top.shape = "DISK"
+    bpy.ops.object.light_add(type="AREA", location=(0, 9, 1.5), rotation=(math.radians(-90), 0, 0))
+    bpy.context.object.visible_camera = False
+    bpy.context.object.visible_glossy = False
+    back = bpy.context.object.data
+    back.energy = 400
+    back.size = 10
+    back.color = hex_color(theme["accent"])
+    bpy.ops.object.camera_add(location=(0, -9, 1.4))
+    camera = bpy.context.object
+    camera.data.lens = 30
+    camera.data.dof.use_dof = True
+    camera.data.dof.focus_distance = 10.5
+    camera.data.dof.aperture_fstop = 2.0
+    target = bpy.data.objects.new("Target", None)
+    target.location = (0, 6, 0.9)
+    scene.collection.objects.link(target)
+    track = camera.constraints.new("TRACK_TO")
+    track.target = target
+    track.track_axis = "TRACK_NEGATIVE_Z"
+    track.up_axis = "UP_Y"
+    scene.camera = camera
+    add_bloom(scene, 0.6, 0.75)
+    scene.render.image_settings.file_format = "JPEG"
+    scene.render.image_settings.quality = 88
+    path = os.path.join(OUTPUT_DIR, "menu", name)
+    render_to(scene, path)
+
+
+def menu_logo(name, theme, size):
+    accent = hex_color(theme["accent"])
+    passes = []
+    for transparent in (True, False):
+        scene = setup_scene(size, transparent=transparent, mono=False)
+        scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
+        scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
+        if transparent:
+            scene.cycles.samples = 8
+        add_ball(mono=False)
+        add_rack(mono=False, lift=0, accent=accent, strength=theme["neon"])
+        add_lights(accent)
+        add_front_camera(2.8)
+        if not transparent:
+            add_bloom(scene, 0.4, 0.45)
+        path = os.path.join(OUTPUT_DIR, "menu", f"{'mask' if transparent else 'glow'}-{name}")
+        render_to(scene, path)
+        passes.append(path)
+    mask = bpy.data.images.load(passes[0], check_existing=False)
+    alpha = np.empty(size * size * 4, dtype=np.float32)
+    mask.pixels.foreach_get(alpha)
+    alpha = alpha.reshape(size, size, 4)[..., 3]
+
+    def unblend(pixels, width, height):
+        ys, xs = np.mgrid[0:height, 0:width]
+        edge = np.hypot((xs + 0.5) / width * 2 - 1, (ys + 0.5) / height * 2 - 1)
+        window = np.clip((1 - edge) / 0.35, 0, 1)
+        glow = np.clip((pixels[..., :3].max(axis=2) - 0.05) / 0.95, 0, 1) * window
+        coverage = np.maximum(alpha, glow)
+        safe = np.where(coverage > 0, coverage, 1)[..., None]
+        pixels[..., :3] = np.clip(pixels[..., :3] / safe, 0, 1)
+        pixels[..., 3] = coverage
+        return pixels
+
+    final = os.path.join(OUTPUT_DIR, "menu", name)
+    image = bpy.data.images.load(passes[1], check_existing=False)
+    pixels = np.empty(size * size * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = unblend(pixels.reshape(size, size, 4), size, size).ravel()
+    output = bpy.data.images.new(name, size, size, alpha=True)
+    output.pixels.foreach_set(pixels)
+    output.filepath_raw = final
+    output.file_format = "PNG"
+    output.save()
+    for path in passes:
+        os.remove(path)
+
+
+def render_icons():
+    icon = render_glossy("icon.png", 1024, 85, fade_edges(0.9, 1.45))
+    render_glossy("splash-icon.png", 1024, 85, fade_edges(0.62, 1.0))
+    render_glossy("android-icon-background.png", 1024, 68, fade_edges(0.75, 1.4))
+    render_monochrome("android-icon-monochrome.png", 1024, 3.7)
+    write_transparent("android-icon-foreground.png", 1024)
+    write_favicon(icon, "favicon.png", 48)
+
+
+def render_menu(names):
+    os.makedirs(os.path.join(OUTPUT_DIR, "menu"), exist_ok=True)
+    for name in names:
+        menu_background(f"background-{name}.jpg", THEMES[name], 1600, 720)
+        menu_logo(f"logo-{name}.png", THEMES[name], 384)
+
+
+args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+if "draft" in args:
+    SAMPLES = 24
+if not args or "icons" in args:
+    render_icons()
+if not args or "menu" in args:
+    render_menu([name for name in THEMES if name in args] or list(THEMES))
