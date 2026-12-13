@@ -490,9 +490,9 @@ Her ses, kısa sürede sönen sinüs dalgaları ve filtrelenmiş gürültünün 
 
 Gürültü, tohumlu bir rastgele sayı üreteciyle üretiliyor; betik her çalıştığında birebir aynı dosyaları yazıyor. Sesler 44,1 kHz, 16 bit WAV olarak `assets/sounds/` içine kaydediliyor.
 
-### `scripts/render-icons.py`
+### `scripts/render-art.py`
 
-Uygulama ikonunu, Android'in uyarlanabilir ve tek renkli ikonunu, açılış görselini ve favicon'u [Blender](https://www.blender.org/) ile üretiyor. Betik Blender'ın Python arayüzüyle çalışıyor; Blender ekranı açılmadan arka planda çalıştırılıyor (`blender -b --factory-startup -P scripts/render-icons.py`, kısaca `npm run images`). Sahnede elle yapılmış hiçbir şey yok; her şey koddan kuruluyor:
+Uygulama ikonunu, Android'in uyarlanabilir ve tek renkli ikonunu, açılış görselini, favicon'u ve ana ekranın arka planıyla logosunu [Blender](https://www.blender.org/) ile üretiyor. Betik Blender'ın Python arayüzüyle çalışıyor; Blender ekranı açılmadan arka planda çalıştırılıyor (`blender -b --factory-startup -P scripts/render-art.py`, kısaca `npm run images`; sadece biri için sonuna `-- icons` ya da `-- menu` eklenebiliyor). Sahnede elle yapılmış hiçbir şey yok; her şey koddan kuruluyor:
 
 - **8 numaralı top:** Pürüzsüz bir küre. Siyah gövde ile beyaz daire aynı malzemede: kürenin kendi koordinatlarında kameraya bakan yön belli bir eşiği geçince renk beyaza dönüyor. Üstünde ince, parlak bir vernik katmanı (coat) var. "8" rakamı bir yazı nesnesi; ağa (mesh) çevrilip sıklaştırılıyor ve küre yüzeyine yapıştırılıyor (shrinkwrap), böylece topun eğimini izliyor.
 - **Neon raf:** Köşeleri yuvarlatılmış üçgen bir eğri. Kalınlık verilince tüpe dönüşüyor. Malzemesi kendi ışığını yayan pembe (Neon temanın `#ff2bd6` rengi). Blender renkleri doğrusal uzayda hesapladığı için bu renk önce sRGB'den doğrusala çevriliyor.
@@ -510,6 +510,13 @@ Her dosya ayrı bir sahne olarak render ediliyor:
 | `android-icon-foreground.png` | Tamamen saydam. Görüntünün tamamı arka plan katmanında.                                                                               |
 | `android-icon-monochrome.png` | Android 13'ün temalı ikonları için önden, düz bir siluet: raf ve top beyaz, topun dairesi boş, "8" beyaz                              |
 | `favicon.png`                 | İkonun 48 piksele küçültülmüşü                                                                                                        |
+
+**Ana ekran görselleri** (`assets/menu/`) her tema için ayrı render ediliyor; renkler `themes.ts` ile aynı:
+
+- **Arka plan** (`background-<tema>.jpg`, 1600×720): Parlak, koyu bir zemin; arkada tema renginde yatay bir neon şerit ve zemindeki yansıması; iki yanda dağınık bilardo topları. Düz toplar tek renk, çizgili toplarda renk kürenin ortasındaki bir bantta (kürenin kendi koordinatında yükseklik belli bir değerin altındaysa renkli, üstündeyse beyaz). Ortası boş bırakıldı; yazılar ve düğmeler oraya geliyor. Arkadaki renkli ışık kameraya ve yansımalara görünmüyor, sadece topları aydınlatıyor. Dosya küçük olsun diye JPEG.
+- **Logo** (`logo-<tema>.png`, 384×384, saydam): İkondaki gibi neon raf içinde 8 topu, önden. Saydam bir resimde ışıma kaybolacağı için iki kez render ediliyor: siyah zeminde ışımalı hâli ve saydam zeminde nesnelerin kapladığı alan. Saydamlık, nesnelerin alanı ile ışımanın parlaklığından büyük olanı; renk de bu saydamlığa bölünerek geri kazanılıyor. Işıma resmin kenarlarına doğru sönüyor, böylece logonun çevresinde kare bir iz kalmıyor.
+
+Ekranda `src/theme/menuArt.ts` her tema için bu iki dosyayı veriyor. `Screen` bileşeninin isteğe bağlı `background` özelliği resmi ekranın tamamına yayıyor; ana menü seçili temanın arka planını ve logosunu kullanıyor.
 
 ## 15. Sorulabilecek sorular
 

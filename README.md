@@ -40,7 +40,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 - **8 başarım:** ilk galibiyet, açılışta top sokma, faulsüz maç, 3 maçlık galibiyet serisi, masayı tek seferde temizleme, 10 maç, banttan 8, geri çekmeyle sokuş.
 - **Duraklat menüsü:** devam et, yeniden başlat, ana menü, hızlı ayarlar. Telefonun geri tuşu da menüyü açıyor; vuruş sürerken toplar duruyor.
 - **Ses ve titreşim:** top, bant ve cep sesleri fizik olaylarından çalıyor, çarpmanın şiddeti sese yansıyor.
-- **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Neon'da bantlar ve toplar ışıldıyor.
+- **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Neon'da bantlar ve toplar ışıldıyor. Ana ekranın 3B arka planı ve logosu her tema için ayrı render edildi.
 - **Animasyonlar:** top cebe düşerken küçülüp cebin içine kayıyor.
 - **2 dil** (Türkçe, İngilizce): ilk açılışta telefonun dili seçiliyor.
 
@@ -261,7 +261,7 @@ Kullanılan tüm kütüphaneler, lisansları ve dış kaynaklar [KAYNAKLAR.md](K
 - Tüm kütüphaneler açık kaynak (MIT; TypeScript Apache-2.0).
 - **Sesler ve görseller dışarıdan alınmadı:**
   - 6 ses efekti `scripts/generate-sounds.mjs` ile kodda sentezlendi.
-  - Uygulama ikonu ve açılış görseli `scripts/render-icons.py` betiğiyle Blender'da 3B olarak modellenip render edildi.
+  - Uygulama ikonu, açılış görseli, ana ekranın arka planı ve logosu `scripts/render-art.py` betiğiyle Blender'da 3B olarak modellenip render edildi.
   - Masa, toplar ve isteka uygulama içinde Skia ile çiziliyor.
 - **İkonlar:** Material Community Icons (Apache-2.0).
 - **8 top kuralları:** World Pool-Billiard Association (WPA) kurallarını temel alıyor.

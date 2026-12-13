@@ -66,12 +66,12 @@ Veritabanı testleri, Node.js'in yerleşik [`node:sqlite`](https://nodejs.org/ap
 
 Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 
-| Varlık                                                                            | Nasıl üretildi                                                                                                                                                                              |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Masa, toplar, isteka, nişan çizgisi                                               | Uygulama içinde Skia ile koddan çiziliyor (`src/render/`)                                                                                                                                   |
-| Uygulama ikonu, Android uyarlanabilir ve tek renkli ikon, açılış görseli, favicon | `scripts/render-icons.py` betiği sahneyi (8 topu, neon raf, parlak zemin, ışıklar) [Blender](https://www.blender.org/) içinde koddan kuruyor ve Cycles ile render ediyor (`npm run images`) |
-| 6 ses efekti (vuruş, top, bant, cep, faul, galibiyet)                             | `scripts/generate-sounds.mjs` betiği sinüs dalgaları ve gürültüyle sentezleyip WAV olarak yazıyor (`npm run sounds`)                                                                        |
-| Avatarlar, başarım rozetleri                                                      | Material Design Icons ikonları, oyuncunun seçtiği renkle                                                                                                                                    |
+| Varlık                                                                                                                       | Nasıl üretildi                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Masa, toplar, isteka, nişan çizgisi                                                                                          | Uygulama içinde Skia ile koddan çiziliyor (`src/render/`)                                                                                                                                 |
+| Uygulama ikonu, Android uyarlanabilir ve tek renkli ikon, açılış görseli, favicon, ana ekranın 4 temalı arka planı ve logosu | `scripts/render-art.py` betiği sahneyi (8 topu, neon raf, parlak zemin, ışıklar) [Blender](https://www.blender.org/) içinde koddan kuruyor ve Cycles ile render ediyor (`npm run images`) |
+| 6 ses efekti (vuruş, top, bant, cep, faul, galibiyet)                                                                        | `scripts/generate-sounds.mjs` betiği sinüs dalgaları ve gürültüyle sentezleyip WAV olarak yazıyor (`npm run sounds`)                                                                      |
+| Avatarlar, başarım rozetleri                                                                                                 | Material Design Icons ikonları, oyuncunun seçtiği renkle                                                                                                                                  |
 
 ## Tasarım
 
@@ -100,8 +100,8 @@ Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 
 | Nerede                                   | Ne                                                            | Kaynak                                                                                                                                                               |
 | ---------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/render-icons.py`                | sRGB renk değerini doğrusal renge çevirme (`to_linear`)       | [sRGB](https://en.wikipedia.org/wiki/SRGB) transfer fonksiyonu                                                                                                       |
-| `scripts/render-icons.py`                | Kenarların arka plan rengine yumuşak geçişi                   | [Smoothstep](https://en.wikipedia.org/wiki/Smoothstep)                                                                                                               |
+| `scripts/render-art.py`                  | sRGB renk değerini doğrusal renge çevirme (`to_linear`)       | [sRGB](https://en.wikipedia.org/wiki/SRGB) transfer fonksiyonu                                                                                                       |
+| `scripts/render-art.py`                  | Kenarların arka plan rengine yumuşak geçişi                   | [Smoothstep](https://en.wikipedia.org/wiki/Smoothstep)                                                                                                               |
 | `scripts/generate-sounds.mjs`            | Tohumlu rastgele sayı üreteci (1664525, 1013904223 sabitleri) | [Doğrusal eşlik üreteci](https://en.wikipedia.org/wiki/Linear_congruential_generator), Numerical Recipes sabitleri                                                   |
 | `scripts/generate-sounds.mjs`            | WAV dosya yapısı                                              | [WAV](https://en.wikipedia.org/wiki/WAV) (RIFF, 16 bit PCM)                                                                                                          |
 | `src/game/rack.ts`                       | Rafın karıştırılması                                          | [Fisher–Yates karıştırması](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle)                                                                              |
@@ -121,5 +121,5 @@ Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 - [Node.js](https://nodejs.org), npm
 - [Android Studio](https://developer.android.com/studio) emülatörü ve `adb`
 - [Expo Go](https://expo.dev/go)
-- [Blender](https://www.blender.org/) 5.3 (GPL-3.0): uygulama ikonu ve açılış görselinin 3B render'ı. Uygulamanın içinde Blender kodu yok; yalnızca ürettiği PNG dosyaları var. Blender'ın lisansı ürettiği görselleri kapsamıyor.
+- [Blender](https://www.blender.org/) 5.3 (GPL-3.0): uygulama ikonu, açılış görseli ve ana ekran görsellerinin 3B render'ı. Uygulamanın içinde Blender kodu yok; yalnızca ürettiği PNG dosyaları var. Blender'ın lisansı ürettiği görselleri kapsamıyor.
 - [Git](https://git-scm.com) ve [GitHub](https://github.com)
