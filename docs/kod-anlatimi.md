@@ -46,10 +46,12 @@ Fizik ve kural motoru React, ekran ya da veritabanı bilmiyor. Bu iki bilgiyi sa
 `app/_layout.tsx` uygulamanın kökü. Sağlayıcılar (provider) iç içe şu sırayla kuruluyor:
 
 1. **`DatabaseProvider`** (`src/db/DatabaseProvider.tsx`): expo-sqlite'ın `SQLiteProvider` bileşeniyle `coolpool.db` dosyasını açıyor. Açılırken `initializeDatabase` çalışıyor (bkz. [8](#8-veritabanı-srcdb)). Sonra repository'leri oluşturup React context ile alttaki tüm ekranlara veriyor.
-2. **`SettingsProvider`** (`src/settings/SettingsProvider.tsx`): Ayarları veritabanından bir kez okuyor. Ayarlar gelene kadar hiçbir şey çizmiyor; böylece uygulama bir an yanlış tema ya da yanlış dille görünmüyor.
+2. **`SettingsProvider`** (`src/settings/SettingsProvider.tsx`): Ayarları veritabanından bir kez okuyor. Ayarlar gelene kadar hiçbir şey çizmiyor; böylece uygulama bir an yanlış tema ya da yanlış dille görünmüyor. Ayarlar okunamazsa hatayı aşağıdaki hata ekranına bırakıyor.
    Uygulama baştan sona yatay çalışıyor. `app.json` içindeki `"orientation": "landscape"` ayarı Android'e bunu bildiriyor. `_layout.tsx` de açılışta `ScreenOrientation.lockAsync(LANDSCAPE)` ile ekranı yataya kilitliyor; Expo Go gibi ayarı kendisi uygulamayan ortamlarda da aynı sonuç alınıyor. Ekranlar arasında geçerken telefon hiç dönmüyor. Durum çubuğu da tüm uygulamada gizli, çünkü yatayda dikey alan dar.
 
 3. **`Navigator`**: expo-router'ın `Stack` bileşeni. Başlık çubuğu yok, her ekran kendi başlığını çiziyor. Arka plan rengi temadan geliyor. Açılış ekranı (`expo-splash-screen`) burada gizleniyor.
+
+`_layout.tsx` ayrıca bir `ErrorBoundary` dışa aktarıyor; expo-router bunu tüm uygulamanın çevresine koyuyor. Veritabanı açılamazsa ya da bir ekranın sorgusu başarısız olursa boş ekran yerine "Bir şeyler ters gitti" ekranı ve "Tekrar dene" düğmesi çıkıyor. Bu ekran ayarlara ulaşamayabileceği için Neon renklerini ve telefonun dilini kullanıyor; tekrar denemek kayıtlı verileri silmiyor.
 
 ## 3. Fizik motoru: `src/physics`
 
@@ -202,7 +204,7 @@ Maçın tüm durumu tek bir nesnede (`MatchState`):
    - aksi hâlde: oyuncu kazanıyor.
 4. **Grup atama** (`assignGroups`): Masa açıksa ve faulsüz bir vuruşta top girdiyse, giren ilk top oyuncunun grubunu belirliyor.
 5. **Sıra:** Kurallı olarak top sokan oyuncu devam ediyor. Kırışta herhangi bir top girmesi yetiyor.
-6. **İstatistikler ve yeni durum** hesaplanıyor. Faul olduysa rakibe masanın her yerinde top elde veriliyor.
+6. **İstatistikler ve yeni durum** hesaplanıyor. Faul olduysa rakibe top elde veriliyor: kırıştaki faulde beyaz yalnızca kırış çizgisinin gerisine (WPA kuralı), diğer faullerde masanın her yerine konabiliyor.
 
 Fonksiyon yeni durumun yanında bir `outcome` da döndürüyor: faul, giren toplar, atanan grup, sıranın devam edip etmediği, 8'in yerine konup konmayacağı. Ekrandaki mesajlar ve sesler buradan geliyor.
 
@@ -210,7 +212,7 @@ Fonksiyon yeni durumun yanında bir `outcome` da döndürüyor: faul, giren topl
 
 Top elde olduğunda beyaz topun nereye konabileceğini belirliyor:
 
-- `clampToArea`: kırıştan önce topu çizginin gerisine (`kitchen`), faulden sonra tüm masaya (`table`) sınırlıyor.
+- `clampToArea`: kırıştan önce ve kırışta beyaz cebe girdikten sonra topu çizginin gerisine (`kitchen`), diğer faullerden sonra tüm masaya (`table`) sınırlıyor.
 - `canPlaceBall`: nokta oyun alanında mı, bir cebin ağzına çok yakın mı, başka bir topun üstünde mi diye bakıyor.
 - `findFreeSpot`: 8 numara ya da beyaz top yerine konurken, istenen nokta doluysa belirli bir yönde boş yer arıyor.
 
@@ -296,7 +298,7 @@ Oyun ekranı. Önemli parçaları:
   - Top eldeyse ve parmak beyaz topun yakınındaysa, parmak beyaz topu taşıyor.
   - Değilse nişan alınıyor: isteka dokunulan noktaya döner.
 - **Geri tuşu:** `usePreventRemove` telefonun geri tuşunu ve geri kaydırmayı yakalıyor. Maç sürerken ekrandan çıkmak yerine duraklat menüsü açılıyor. Menüden "Ana menü" seçilirse engellenen geri gitme `repeat()` ile tekrarlanıyor.
-- **Maç kaydı:** Maç bitince `saveMatchResult` çağrılıyor. Kayıt bitince o maçta açılan başarımlar okunup maç sonu penceresinde gösteriliyor. Kayıt başarısız olursa pencerede uyarı çıkıyor.
+- **Maç kaydı:** Maç bitince `saveMatchResult` çağrılıyor. Kayıt bitince o maçta açılan başarımlar okunup maç sonu penceresinde gösteriliyor. Kayıt başarısız olursa pencerede uyarı çıkıyor. Her maçın bir sıra numarası var (`matchNumber`); rövanş ya da yeniden başlatma bu numarayı artırıyor. Geç biten eski bir kaydın sonucu numara tutmadığı için yok sayılıyor, böylece önceki maçın başarımları yeni maçın penceresine karışmıyor.
 
 ### `saveMatchResult.ts`
 
@@ -364,7 +366,7 @@ Her tablo grubunun bir repository'si var: `players`, `matches`, `stats`, `achiev
 
 ### `useFocusedQuery.ts`
 
-Ekran her odaklandığında sorguyu yeniden çalıştırıyor. Bir maçtan dönünce liderlik ve profil ekranları güncel verilerle açılıyor. Ekran odaktan çıktıktan sonra gelen eski bir sonuç yok sayılıyor.
+Ekran her odaklandığında sorguyu yeniden çalıştırıyor. Bir maçtan dönünce liderlik ve profil ekranları güncel verilerle açılıyor. Ekran odaktan çıktıktan sonra gelen eski bir sonuç yok sayılıyor. Sorgu hata verirse hata ekranın çiziminde fırlatılıyor ve kökteki hata ekranı gösteriliyor; ekran sonsuza dek "yükleniyor" durumunda kalmıyor.
 
 ## 9. Başarımlar: `src/achievements`
 
