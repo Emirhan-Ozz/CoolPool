@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -17,7 +18,7 @@ type PlayerPanelProps = {
   onEight: boolean;
 };
 
-export function PlayerPanel({ player, group, ballsOnTable, active, onEight }: PlayerPanelProps) {
+function PlayerPanelView({ player, group, ballsOnTable, active, onEight }: PlayerPanelProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const groupLabel = onEight
@@ -35,7 +36,7 @@ export function PlayerPanel({ player, group, ballsOnTable, active, onEight }: Pl
       ]}
     >
       <View style={styles.header}>
-        <Avatar avatarKey={player.avatarKey} color={player.color} size={32} />
+        <Avatar avatarKey={player.avatarKey} color={player.color} size={22} />
         <AppText
           variant="label"
           numberOfLines={1}
@@ -46,16 +47,26 @@ export function PlayerPanel({ player, group, ballsOnTable, active, onEight }: Pl
           {player.name}
         </AppText>
       </View>
-      <AppText variant="caption" color={active ? theme.text : theme.muted}>
+      <AppText
+        variant="caption"
+        numberOfLines={1}
+        color={active ? theme.text : theme.muted}
+        style={styles.group}
+      >
         {groupLabel}
       </AppText>
       {group && (
         <View style={styles.balls}>
           {onEight ? (
-            <MiniBall number={EIGHT_BALL} potted={false} />
+            <MiniBall number={EIGHT_BALL} potted={false} size={BALL_SIZE} />
           ) : (
             GROUP_BALLS[group].map((number) => (
-              <MiniBall key={number} number={number} potted={!ballsOnTable.includes(number)} />
+              <MiniBall
+                key={number}
+                number={number}
+                potted={!ballsOnTable.includes(number)}
+                size={BALL_SIZE}
+              />
             ))
           )}
         </View>
@@ -64,9 +75,14 @@ export function PlayerPanel({ player, group, ballsOnTable, active, onEight }: Pl
   );
 }
 
+export const PlayerPanel = memo(PlayerPanelView);
+
+const BALL_SIZE = 9;
+
 const styles = StyleSheet.create({
-  panel: { width: '100%', borderWidth: 2, borderRadius: 14, padding: 8, gap: 4 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { flex: 1 },
-  balls: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
+  panel: { width: '100%', borderWidth: 1.5, borderRadius: 10, padding: 5, gap: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  name: { flex: 1, fontSize: 13, lineHeight: 17 },
+  group: { fontSize: 11, lineHeight: 14 },
+  balls: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
 });

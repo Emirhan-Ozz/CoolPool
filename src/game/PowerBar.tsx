@@ -25,7 +25,9 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
 
   return (
     <View style={styles.container}>
-      <AppText variant="caption">{t('game.power')}</AppText>
+      <AppText variant="caption" style={styles.caption}>
+        {t('game.power')}
+      </AppText>
       <View
         accessibilityRole="adjustable"
         accessibilityLabel={t('game.power')}
@@ -50,19 +52,22 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
             {
               height: `${power * 100}%`,
               backgroundColor: theme.accent,
-              boxShadow: `0 0 12px ${theme.glow}`,
+              boxShadow: `0 0 10px ${theme.glow}`,
             },
           ]}
         />
       </View>
-      <AppText variant="label">{t('common.percent', { value: Math.round(power * 100) })}</AppText>
+      <AppText variant="caption" style={styles.caption}>
+        {t('common.percent', { value: Math.round(power * 100) })}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 12 },
-  track: { flex: 1, width: 52, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
-  fill: { width: '100%', borderRadius: 16 },
+  container: { flex: 1, alignItems: 'center', gap: 2 },
+  caption: { fontSize: 11, lineHeight: 14 },
+  track: { flex: 1, width: 34, borderRadius: 12, borderWidth: 1, overflow: 'hidden' },
+  fill: { width: '100%', borderRadius: 12 },
   disabled: { opacity: 0.4 },
 });

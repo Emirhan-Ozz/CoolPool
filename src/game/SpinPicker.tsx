@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -7,10 +8,10 @@ import { useTheme } from '@/theme/useTheme';
 
 type SpinPickerProps = { value: TipOffset; onChange: (value: TipOffset) => void };
 
-const SIZE = 84;
-const DOT_SIZE = 16;
+const SIZE = 56;
+const DOT_SIZE = 12;
 
-export function SpinPicker({ value, onChange }: SpinPickerProps) {
+function SpinPickerView({ value, onChange }: SpinPickerProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -24,7 +25,9 @@ export function SpinPicker({ value, onChange }: SpinPickerProps) {
 
   return (
     <View style={styles.container}>
-      <AppText variant="caption">{t('game.spin')}</AppText>
+      <AppText variant="caption" style={styles.caption}>
+        {t('game.spin')}
+      </AppText>
       <View
         accessibilityRole="adjustable"
         accessibilityLabel={t('game.spin')}
@@ -51,8 +54,11 @@ export function SpinPicker({ value, onChange }: SpinPickerProps) {
   );
 }
 
+export const SpinPicker = memo(SpinPickerView);
+
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', gap: 6 },
+  container: { alignItems: 'center', gap: 2 },
+  caption: { fontSize: 11, lineHeight: 14 },
   ball: {
     width: SIZE,
     height: SIZE,
@@ -60,7 +66,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     backgroundColor: '#f7f3e8',
   },
-  crossH: { position: 'absolute', left: 8, right: 8, top: SIZE / 2 - 1, height: 1 },
-  crossV: { position: 'absolute', top: 8, bottom: 8, left: SIZE / 2 - 1, width: 1 },
+  crossH: { position: 'absolute', left: 6, right: 6, top: SIZE / 2 - 1, height: 1 },
+  crossV: { position: 'absolute', top: 6, bottom: 6, left: SIZE / 2 - 1, width: 1 },
   dot: { position: 'absolute', width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
 });
