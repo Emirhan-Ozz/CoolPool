@@ -147,5 +147,8 @@
   "howTo.end.title": "Maçın sonu",
   "howTo.end.win": "Grubunu bitirdikten sonra 8 numarayı faulsüz sokan kazanır.",
   "howTo.end.early": "Grubunu bitirmeden 8 numarayı sokarsan kaybedersin.",
-  "howTo.end.foul": "8 numarayı sokarken faul yaparsan (örneğin beyaz da girerse) kaybedersin."
+  "howTo.end.foul": "8 numarayı sokarken faul yaparsan (örneğin beyaz da girerse) kaybedersin.",
+  "error.title": "Bir şeyler ters gitti",
+  "error.description": "Kayıtlı veriler okunamadı. Tekrar denemek verilerini silmez.",
+  "error.retry": "Tekrar dene"
 }

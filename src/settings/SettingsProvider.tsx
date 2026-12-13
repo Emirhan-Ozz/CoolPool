@@ -20,14 +20,18 @@ type SettingsContextValue = {
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-const getDeviceLanguage = () => (getLocales()[0]?.languageCode === 'tr' ? 'tr' : 'en');
+export const getDeviceLanguage = () => (getLocales()[0]?.languageCode === 'tr' ? 'tr' : 'en');
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const { settings: repository } = useRepositories();
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
-    repository.getAll().then((stored) => setSettings(parseSettings(stored, getDeviceLanguage())));
+    repository.getAll().then(
+      (stored) => setSettings(parseSettings(stored, getDeviceLanguage())),
+      (reason: unknown) => setError(reason ?? new Error('Settings could not be loaded')),
+    );
   }, [repository]);
 
   const updateSetting = useCallback<SettingsContextValue['updateSetting']>(
@@ -43,6 +47,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [settings, updateSetting],
   );
 
+  if (error) throw error;
   if (!contextValue) return null;
   return <SettingsContext value={contextValue}>{children}</SettingsContext>;
 }

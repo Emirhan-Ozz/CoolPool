@@ -147,5 +147,8 @@
   "howTo.end.title": "End of the match",
   "howTo.end.win": "Clear your group, then pot the 8 without a foul to win.",
   "howTo.end.early": "Pot the 8 before your group is cleared and you lose.",
-  "howTo.end.foul": "Foul while potting the 8 (for example, the cue ball drops too) and you lose."
+  "howTo.end.foul": "Foul while potting the 8 (for example, the cue ball drops too) and you lose.",
+  "error.title": "Something went wrong",
+  "error.description": "Your saved data could not be read. Trying again won't delete it.",
+  "error.retry": "Try again"
 }

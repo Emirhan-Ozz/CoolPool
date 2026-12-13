@@ -280,11 +280,12 @@ export default function GameScreen() {
     const validIds = ids.every(Number.isInteger) && ids[0] !== ids[1];
     let active = true;
 
-    Promise.all(ids.map((id) => (validIds ? repository.getById(id) : null))).then(
-      ([first, second]) => {
-        if (active) setPlayers(first && second ? [first, second] : 'missing');
-      },
-    );
+    Promise.all(ids.map((id) => (validIds ? repository.getById(id) : null)))
+      .then(([first, second]) => (first && second ? ([first, second] as MatchPlayers) : null))
+      .catch(() => null)
+      .then((found) => {
+        if (active) setPlayers(found ?? 'missing');
+      });
     return () => {
       active = false;
     };
