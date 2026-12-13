@@ -7,6 +7,7 @@ import { isTableAtRest, stepSimulation, type PhysicsEvent } from '@/physics/simu
 import { strikeCueBall, type Strike } from '@/physics/strike';
 import type { Vec2 } from '@/physics/vector';
 import type { BallFrame } from '@/render/BallSprite';
+import { identityOrientation, turnBall, type Orientation } from '@/render/ballOrientation';
 import { findFreeSpot } from '@/rules/placement';
 
 import { createRack } from './rack';
@@ -16,19 +17,28 @@ const SINK_SECONDS = 0.2;
 
 type Sinking = { from: Vec2; progress: number };
 
-const toFrame = ({ position, pocketed }: Ball): BallFrame => ({
+const toFrame = ({ position, pocketed }: Ball, orientation: Orientation): BallFrame => ({
   x: position.x,
   y: position.y,
   sink: pocketed ? 1 : 0,
+  orientation: [...orientation],
 });
 
-const toFrames = (balls: Ball[]) => balls.map(toFrame);
+const toFrames = (balls: Ball[], orientations: Orientation[]) =>
+  balls.map((ball, index) => toFrame(ball, orientations[index]));
 
-function sinkingFrame(ball: Ball, { from, progress }: Sinking): BallFrame {
+const restingOrientations = (balls: Ball[]) => balls.map(identityOrientation);
+
+function sinkingFrame(
+  ball: Ball,
+  orientation: Orientation,
+  { from, progress }: Sinking,
+): BallFrame {
   return {
     x: from.x + (ball.position.x - from.x) * progress,
     y: from.y + (ball.position.y - from.y) * progress,
     sink: progress,
+    orientation: [...orientation],
   };
 }
 
@@ -37,14 +47,17 @@ const findBall = (balls: Ball[], number: number) => balls.find((ball) => ball.nu
 export function useTableSimulation() {
   const [initialBalls] = useState(() => createRack());
   const ballsRef = useRef(initialBalls);
+  const orientations = useRef(restingOrientations(initialBalls));
   const frameRequest = useRef(0);
   const paused = useRef(false);
-  const frames = useSharedValue<BallFrame[]>(toFrames(initialBalls));
+  const frames = useSharedValue<BallFrame[]>(
+    toFrames(initialBalls, restingOrientations(initialBalls)),
+  );
   const [balls, setBalls] = useState(() => cloneBalls(initialBalls));
   const [isMoving, setIsMoving] = useState(false);
 
   const publish = useCallback(() => {
-    frames.set(toFrames(ballsRef.current));
+    frames.set(toFrames(ballsRef.current, orientations.current));
     setBalls(cloneBalls(ballsRef.current));
   }, [frames]);
 
@@ -71,10 +84,11 @@ export function useTableSimulation() {
       onFrame?: (events: PhysicsEvent[]) => void,
     ) => {
       const current = ballsRef.current;
+      const turns = orientations.current;
       const events: PhysicsEvent[] = [];
       let lastTime: number | null = null;
       let pendingTime = 0;
-      let shown = toFrames(current);
+      let shown = toFrames(current, turns);
       const sinking = new Map<number, Sinking>();
 
       const advance = (now: number) => {
@@ -89,6 +103,9 @@ export function useTableSimulation() {
         const frameEvents: PhysicsEvent[] = [];
         while (pendingTime >= TIME_STEP) {
           frameEvents.push(...stepSimulation(current));
+          current.forEach((ball, index) => {
+            if (!ball.pocketed) turnBall(turns[index], ball.spin, TIME_STEP);
+          });
           pendingTime -= TIME_STEP;
         }
         events.push(...frameEvents);
@@ -103,7 +120,7 @@ export function useTableSimulation() {
         }
         shown = current.map((ball, index) => {
           const sink = sinking.get(index);
-          return sink ? sinkingFrame(ball, sink) : toFrame(ball);
+          return sink ? sinkingFrame(ball, turns[index], sink) : toFrame(ball, turns[index]);
         });
         for (const [index, sink] of sinking) {
           if (sink.progress >= 1) sinking.delete(index);
@@ -134,6 +151,7 @@ export function useTableSimulation() {
   const rerack = useCallback(() => {
     cancelAnimationFrame(frameRequest.current);
     ballsRef.current = createRack();
+    orientations.current = restingOrientations(ballsRef.current);
     setIsMoving(false);
     publish();
   }, [publish]);
