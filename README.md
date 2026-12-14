@@ -14,13 +14,18 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/oyun-klasik.png" alt="Klasik temada yeşil çuhalı masa" width="49%">
+  <img src="docs/screenshots/duraklat.png" alt="Duraklat menüsü ve tema seçimi" width="49%">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/bilgisayara-karsi.png" alt="Bilgisayara karşı: seviye seçimi" width="49%">
   <img src="docs/screenshots/liderlik-bilgisayar.png" alt="Seviye 10 liderlik tablosu" width="49%">
 </p>
 
 <p align="center">
   <img src="docs/screenshots/hesap.png" alt="Hesap ekranı" width="49%">
-  <img src="docs/screenshots/duraklat.png" alt="Duraklat menüsü" width="49%">
+  <img src="docs/screenshots/liderlik.png" alt="İki kişilik liderlik tablosu" width="49%">
 </p>
 
 <p align="center">
@@ -29,12 +34,11 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/liderlik.png" alt="Liderlik tablosu" width="49%">
   <img src="docs/screenshots/nasil-oynanir.png" alt="Nasıl oynanır ekranı" width="49%">
+  <img src="docs/screenshots/ayarlar.png" alt="Ayarlar ekranı" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ayarlar.png" alt="Ayarlar ekranı" width="49%">
   <img src="docs/screenshots/oyuncu-ekle.png" alt="Oyuncu ekleme formu" width="49%">
 </p>
 
@@ -42,7 +46,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 
 - **Gerçekçi fizik:** kayma ve yuvarlanma sürtünmesi, üst, alt ve yan falso, top-top ve bant çarpışmaları, cepler. Fizik sabit zaman adımıyla ilerlediği için aynı vuruş her cihazda aynı sonucu veriyor.
 - **8 top kuralları:** açık masa, grup atama, 4 faul türü (beyaz cebe, temas yok, yanlış top, bant yok), top elde, 8 numarayla kazanma ve kaybetme. Kurallar WPA kurallarını temel alıyor.
-- **Nişan ve ince ayar:** masaya dokunarak ya da parmağı sürükleyerek nişan alınıyor. Sağ alttaki ince ayar pedi açıyı az az çeviriyor: parmağı 10 nokta kaydırmak 1°, pedin bir kenarına dokunmak 0,25°.
+- **Nişan, isteka ve ince ayar:** parmak masanın herhangi bir yerinde sürüklenince isteka beyaz topun çevresinde parmakla birlikte dönüyor; parmağın topun üstünde durması gerekmiyor, bir topa dokunmak istekayı doğrudan o topa çeviriyor. Güç, sağdaki isteka biçimli çubuk aşağı çekilerek veriliyor; bırakınca masadaki isteka öne gidip beyaz topa vuruyor, bilgisayar da aynı şekilde vuruyor. Sağ alttaki ince ayar pedi açıyı az az çeviriyor: parmağı 10 nokta kaydırmak 1°, pedin bir kenarına dokunmak 0,25°.
 - **Nişan yardımı:** hayalet top ile hedef topun ve beyaz topun gideceği yön.
 - **Hesaplar:** kullanıcı adı ve şifreyle kayıt olma, giriş ve çıkış. Hesaplar yalnızca telefonda tutuluyor; şifre düz metin olarak değil, rastgele bir tuzla PBKDF2-SHA256 ile karılmış (hash) olarak saklanıyor.
 - **Bilgisayar rakibi (seviye 1–10):** bilgisayar her vuruşta tüm cepler için hayalet top atışlarını hesaplıyor; kesme açısına, mesafeye, cebe giriş açısına, aradaki toplara ve beyazın cebe düşme riskine göre puanlayıp birini seçiyor. Seviye düştükçe nişan ve güç hatası artıyor, en iyi atışı seçme olasılığı azalıyor. Top eldeyken beyazı en iyi atışa göre yerleştiriyor, atış yoksa güvenli oynuyor.
@@ -54,7 +58,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 - **8 başarım:** ilk galibiyet, açılışta top sokma, faulsüz maç, 3 maçlık galibiyet serisi, masayı tek seferde temizleme, 10 maç, banttan 8, geri çekmeyle sokuş.
 - **Duraklat menüsü:** devam et, yeniden başlat, ana menü, hızlı ayarlar. Telefonun geri tuşu da menüyü açıyor; vuruş sürerken toplar duruyor.
 - **Ses ve titreşim:** top, bant ve cep sesleri fizik olaylarından çalıyor, çarpmanın şiddeti sese yansıyor.
-- **4 tema** (Neon, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Neon'da bantlar ve toplar ışıldıyor. Ana ekranın 3B arka planı ve logosu her tema için ayrı render edildi.
+- **5 tema** (Neon, Classic, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Classic yeşil çuhalı, ahşap bantlı bilinen bilardo masası, Neon'da bantlar ve toplar ışıldıyor. Tema ayarlardan ya da maç sırasında duraklat menüsünden değiştirilebiliyor. Ana ekranın 3B arka planı ve logosu her tema için ayrı render edildi.
 - **Animasyonlar:** toplar yuvarlanırken numaraları ve çizgileri fizikteki dönüşe göre 360° dönüyor; falsolu vuruşta top yuvarlanmadan önce kendi etrafında da dönüyor. Top cebe düşerken küçülüp cebin içine kayıyor.
 - **2 dil** (Türkçe, İngilizce): ilk açılışta telefonun dili seçiliyor.
 
@@ -141,7 +145,7 @@ CoolPool/
 │   ├── feedback/           Ses ve titreşim
 │   ├── settings/           Ayarların okunması, saklanması ve ayar bileşenleri
 │   ├── players/            Oyuncu formu, avatar ve renk seçenekleri
-│   ├── theme/              4 tema
+│   ├── theme/              5 tema
 │   ├── i18n/               tr.json, en.json ve çeviri fonksiyonu
 │   ├── format/             Tarih, süre biçimlendirme
 │   └── components/         Ortak arayüz bileşenleri (Button, Card, Screen...)
@@ -173,7 +177,7 @@ flowchart TD
 
 - **`physics/` ve `rules/`** saf fonksiyonlardan oluşuyor; React, ekran ya da veritabanı bilmiyorlar. Bu yüzden telefon olmadan Jest ile test edilebiliyorlar.
 - **Bir vuruşun yolculuğu:**
-  1. Oyuncu güç çubuğunu bırakınca `useMatch` vuruşu `useTableSimulation`a veriyor.
+  1. Oyuncu güç çubuğunu bırakınca isteka 120 ms içinde öne gidip beyaz topa değiyor, ardından `useMatch` vuruşu `useTableSimulation`a veriyor.
   2. Simülasyon döngüsü her ekran karesinde fiziği 1/120 saniyelik adımlarla ilerletiyor. Çarpışma ve cep olaylarını topluyor, top konumlarını ve topların ne kadar döndüğünü Reanimated üzerinden Skia'ya aktarıyor.
   3. Toplar durunca olay listesi kural motoruna (`judgeShot`) gidiyor; kural motoru faulü, sırayı, grupları ve kazananı belirliyor.
   4. Maç bitince sonuç tek bir transaction içinde veritabanına yazılıyor, ardından başarımlar kontrol ediliyor.
@@ -284,7 +288,7 @@ Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile;
 
 ## Testler
 
-18 test dosyasında 107 test var:
+19 test dosyasında 114 test var:
 
 - **Fizik:** durma, takip ve geri çekme, 90 derece ayrılma, enerjinin artmaması, bant, cep, aynı vuruşun aynı sonucu vermesi, nişan tahmini, her yönde nişan çizgisinin ince adımlı bir aramayla aynı yerde durması.
 - **Kurallar:** açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, beyaz top yerleştirme.
@@ -292,6 +296,7 @@ Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile;
 - **Hesaplar:** şifre hash'inin doğrulanması, yanlış şifrenin ve farklı tuzun reddedilmesi.
 - **Veritabanı:** repository'ler, hesaplar, seviye seviye bilgisayar liderlik tablosu, liderlik sorgusu, galibiyet serisi, transaction'ın hata durumunda geri alınması. Bu testler gerçek SQLite üzerinde, Node'un `node:sqlite` modülüyle çalışıyor.
 - **Topların dönüşü:** sağa yuvarlanan topun üstündeki numaranın öne dönmesi, bir çevre boyu yuvarlanınca tam tur atması, eksenlerin binlerce adımdan sonra da birim uzunlukta ve birbirine dik kalması.
+- **Nişan hareketi:** parmağın beyaz topun çevresinde döndüğü açı kadar istekanın dönmesi, topa yakınken dönüşün sınırlanması, dokunulan topa nişan alınması.
 - **Diğer:** başarım kuralları, maç kaydı, ses seçimi, ayarlar, çeviri ve biçimlendirme.
 
 ```powershell

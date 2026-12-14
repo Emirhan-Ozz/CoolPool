@@ -77,7 +77,8 @@ Projede dışarıdan alınmış görsel ya da ses dosyası yok.
 
 ## Tasarım
 
-- **Temalar:** Neon, Aqua, Ruby ve Chill temalarının renkleri, yazarın kendi önceki projesi [WordNerd](https://github.com/Emirhan-Ozz/WordNerd) içindeki `assets/css/style.css` dosyasından alındı. Masa renkleri bu paletlerden türetildi.
+- **Temalar:** Neon, Aqua, Ruby ve Chill temalarının renkleri, yazarın kendi önceki projesi [WordNerd](https://github.com/Emirhan-Ozz/WordNerd) içindeki `assets/css/style.css` dosyasından alındı. Masa renkleri bu paletlerden türetildi. Classic tema bilinen yeşil çuhalı, ahşap bantlı bilardo masası örnek alınarak bu projede seçildi.
+- **Nişan ve vuruş kontrolleri:** Piyasadaki mobil bilardo oyunlarının kontrolleri incelendi; masada sürükleyerek istekayı döndürme, ayrı bir güç çubuğunu çekip bırakma ve ince ayar tekerleği fikri Miniclip'in [8 Ball Pool kontrol rehberinden](https://support.miniclip.com/hc/en-us/articles/35451942766865-Basic-Controls-Improving-your-skills-8-Ball-Pool) esinlendi. Kod, görsel ya da metin alınmadı; yalnızca kontrol fikri.
 
 ## Oyun kuralları
 

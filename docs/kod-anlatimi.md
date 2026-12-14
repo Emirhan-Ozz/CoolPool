@@ -254,14 +254,18 @@ Fizik motorunu ekrana bağlayan React hook'u.
 - **Cebe düşme:** Fizikte top cebe girdiği anda masadan kalkıyor. Ekranda ise 0,2 saniye boyunca son görüldüğü yerden cebin ortasına kayıyor, küçülüyor ve soluyor. Bunun için her topun karesinde 0 (masada) ile 1 (cepte) arasında bir `sink` değeri var. Vuruş, son top cebe tamamen düşmeden bitmiş sayılmıyor.
 - **Diğer:** `placeBall`, `respotBall` ve `rerack` beyaz topu taşımak, 8'i yerine koymak ve yeni raf kurmak için.
 
-### `PowerBar.tsx`, `SpinPicker.tsx`, `FineAim.tsx`
+### `PowerBar.tsx`, `SpinPicker.tsx`, `FineAim.tsx`, `aimGesture.ts`
 
 - **Güç çubuğu:**
   - Parmağın aşağı çekildiği mesafe çubuğun yüksekliğine bölünüp 0–1 arası güce çevriliyor.
-  - Bırakınca vuruş yapılıyor.
+  - Çubuğun içinde küçük bir isteka var (mavi uç, açık renk gövde, koyu sap); güç arttıkça aşağı kayıyor, yani oyuncu istekayı geri çekiyormuş gibi görüyor. Masadaki isteka da aynı oranda geri çekiliyor.
+  - Bırakınca isteka öne gidip vuruyor (bkz. `app/game.tsx`).
   - Güç %3'ün altındaysa vuruş iptal ediliyor; parmağı en üste geri götürüp bırakmak bu yüzden vazgeçmek demek.
 - **Falso seçici:** Dokunulan nokta dairenin merkezine göre −1 ile 1 arasında bir yatay ve dikey değere çevriliyor. Daire dışına taşan dokunuşlar dairenin kenarına çekiliyor.
 - **İnce ayar:** Parmakla masaya dokunarak tam açıyı tutturmak zor; bu ped nişanı az az çeviriyor. Parmak sağa ya da sola kaydıkça her nokta için 0,1° (10 noktada 1°) dönüyor; 4 noktadan az kayan bir dokunuş ise pedin hangi yarısına dokunulduysa o yöne 0,25° çeviriyor. Ekran okuyucuyla da artırılıp azaltılabiliyor.
+- **`aimGesture.ts`:** Masadaki parmak hareketini nişana çeviren iki saf fonksiyon:
+  - `dragTurn`: Parmak beyaz topun çevresinde bir kadranı tutuyormuş gibi davranılıyor. Parmağın bir önceki noktasından beyaz topa olan kol `a`, parmağın hareketi `d` ise dönüş açısı yaklaşık `(a × d) / |a|²` (iki boyutlu çapraz çarpım). Parmak topun etrafında 10° dönerse isteka da 10° dönüyor; parmak topa doğru ya da toptan uzağa giderse dönmüyor. Topa çok yakınken bu oran çok büyüyeceği için yarıçap en az 120 piksel sayılıyor (`|a| · max(|a|, en küçük yarıçap)` ile bölünüyor).
+  - `tapTarget`: Hareketsiz bir dokunuşun hedefi. Parmağın altında (24 piksel ya da 1,5 top yarıçapı içinde) bir top varsa o topun merkezi, yoksa dokunulan nokta. Beyaz topun üstüne dokunmanın belli bir yönü olmadığı için yok sayılıyor.
 
 ## 6. Çizim: `src/render`
 
@@ -287,7 +291,7 @@ Ayırmanın nedeni ölçüldü: tek tuvalde nişan her değiştiğinde Skia büt
   - Konum `useDerivedValue` ile doğrudan `frames` shared value'sundan okunuyor; top hareket ederken React hiç çalışmıyor. Cebe düşerken `sink` değerine göre küçülüp soluyor.
   - Neon temada her topun etrafında kendi renginde hafif bir ışıma var (`BlurMask`, `outer` stili sadece topun dışını boyuyor).
 - **`AimGuide.tsx`:** Beyazdan hayalet topa kesikli çizgi ve hayalet topun dairesi çiziliyor. Nişan yardımı açıksa hedef topun ve beyaz topun gideceği yönler de ekleniyor. Nişan yönü bir shared value; `predictShot` ve tüm çizgi uçları `useDerivedValue` ile UI thread'inde hesaplanıyor. Hedef yoksa çizgiler kaldırılmıyor, saydam yapılıyor; böylece çizimin yapısı hiç değişmiyor.
-- **`CueStick.tsx`:** İsteka nişan yönünün tersinde duruyor; güç arttıkça geri çekiliyor. Renk geçişleri ahşap görünümü veriyor. Uçları da nişan shared value'sundan türetiliyor.
+- **`CueStick.tsx`:** İsteka nişan yönünün tersinde duruyor; `pull` shared value'su arttıkça geri çekiliyor (en fazla 25 cm). `pull` eksiye inince isteka beyaz topa değiyor; vuruş animasyonu bunu kullanıyor. Renk geçişleri ahşap görünümü veriyor. Uçları da nişan shared value'sundan türetiliyor.
 - **`ballColors.ts`, `MiniBall.tsx`:** Top renkleri ve oyuncu panelinde ve "Nasıl oynanır" ekranında kullanılan küçük top gösterimi.
 
 ## 7. Maç akışı: `src/match` ve `app/game.tsx`
@@ -313,14 +317,15 @@ Oyun ekranı. Önemli parçaları:
 - **Düzen:** Masa ortada, mümkün olan en büyük boyutta. Sol sütunda duraklat düğmesi, iki oyuncu paneli ve en altta falso seçici; sağ sütunda güç çubuğu ve en altta ince ayar pedi var.
 - **Dokunma:** React Native'in responder sistemi kullanılıyor. Dokunuşun başında karar veriliyor:
   - Top eldeyse ve parmak beyaz topun yakınındaysa, parmak beyaz topu taşıyor.
-  - Değilse nişan alınıyor: isteka dokunulan noktaya döner.
+  - Değilse nişan alınıyor. İlk sürümde isteka parmağın olduğu noktaya dönüyordu; S10+ denemesinde parmak beyaz topa ya da hedefe yakınken bu çok rahatsız ediciydi: parmak topu kapatıyor, topa çok yakın noktalarda küçük bir kayma istekayı büyük açılarla savuruyordu. Piyasadaki bilardo oyunlarında (örneğin Miniclip'in 8 Ball Pool'u) masanın herhangi bir yerinde parmağı sürüklemek istekayı göreli olarak döndürüyor, güç ayrı bir çubukla veriliyor. Şimdi aynısı yapılıyor: parmak 8 pikselden fazla kayınca `dragTurn` ile nişan, parmağın beyaz topun çevresinde döndüğü açı kadar çevriliyor; parmak kaymadan kalkarsa `tapTarget` ile dokunulan topa nişan alınıyor.
+- **İsteka ile vuruş:** Güç çubuğu bırakılınca vuruş hemen yapılmıyor. `pull` shared value'su `withTiming` ile 120 ms içinde, hızlanarak (`Easing.in(Easing.quad)`) istekanın topa değdiği değere iniyor; bu süre dolunca `shoot` çağrılıyor. Animasyon UI thread'inde, zamanlayıcı JS tarafında. Vuruş sürerken (`striking`) nişan ve güç kapalı. Bilgisayar da aynı `strike` fonksiyonuyla vuruyor; nişan alırken isteka geri çekiliyor, sonra öne gidiyor.
 - **Nişan bir shared value:** `aim` React state'i değil, `useSharedValue`. Parmak, ince ayar ve bilgisayar nişanı `aim.set(...)` ile değiştiriyor; vuruş anında `aim.get()` okunuyor. Nişan değişince React hiçbir bileşeni yeniden çizmiyor, sadece üstteki Skia tuvali UI thread'inde güncelleniyor.
 - **Geri tuşu:** `usePreventRemove` telefonun geri tuşunu ve geri kaydırmayı yakalıyor. Maç sürerken ekrandan çıkmak yerine duraklat menüsü açılıyor.
 - **Ana menü:** Duraklat menüsündeki ve maç sonu penceresindeki "Ana menü" `router.dismissTo('/')` ile yığındaki ekranları kapatıp doğrudan ana ekrana dönüyor; maçı açan seviye seçimi ya da oyuncu seçimi ekranına uğramıyor.
 - **Bilgisayarın sırası:** Ekran adresinde `level` varsa maç bilgisayara karşı oynanıyor; ikinci oyuncu bilgisayar. Sıra bilgisayara geçince bir effect sırayla şunları yapıyor:
   1. 700 ms bekliyor (düşünme süresi), sonra `planCpuShot` ile atışı seçiyor. Top eldeyse beyazı seçtiği yere koyuyor.
-  2. Nişan çizgisini ve güç çubuğunu bu atışa göre gösteriyor, 900 ms bekliyor; oyuncu bilgisayarın neyi hedeflediğini görebiliyor.
-  3. Vuruşu oyuncunun vuruşuyla aynı `shoot` fonksiyonuna veriyor.
+  2. Nişan çizgisini, güç çubuğunu ve geri çekilmiş istekayı bu atışa göre gösteriyor, 900 ms bekliyor; oyuncu bilgisayarın neyi hedeflediğini görebiliyor.
+  3. Oyuncunun vuruşuyla aynı `strike` fonksiyonuyla istekayı öne sürüp vuruyor.
      Bu sırada parmakla nişan alma kapalı. Effect toplar hareket ederken, maç duraklatılmışken ya da ekran odakta değilken hiçbir şey yapmıyor; bunlardan biri değişirse zamanlayıcılar temizleniyor, böylece duraklat menüsü açıkken bilgisayar vurmuyor. Atışı hesaplayan ve vuran fonksiyonlar React 19'un `useEffectEvent` hook'uyla yazıldı; güncel top konumlarını okuyorlar ama effect'i her değişiklikte yeniden başlatmıyorlar.
 - **Maç kaydı:** Maç bitince `saveMatchResult` çağrılıyor. Bilgisayara karşı maçlar onun yerine `cpuMatches.save` ile `cpu_matches` tablosuna yazılıyor; bilgisayar `players` tablosunda bir oyuncu olmadığı için bu maçlar iki kişilik istatistiklere ve başarımlara karışmıyor. `toCpuMatch` (`src/match/cpuMatch.ts`) süreyi, oyuncunun istatistiklerini ve bilgisayarın masada bıraktığı top sayısını hazırlıyor: bilgisayarın grubunda kalan toplar, grup hiç belirlenmediyse 7. Kayıt bitince o maçta açılan başarımlar okunup maç sonu penceresinde gösteriliyor. Kayıt başarısız olursa pencerede uyarı çıkıyor. Her maçın bir sıra numarası var (`matchNumber`); rövanş ya da yeniden başlatma bu numarayı artırıyor. Geç biten eski bir kaydın sonucu numara tutmadığı için yok sayılıyor, böylece önceki maçın başarımları yeni maçın penceresine karışmıyor.
 
@@ -333,7 +338,7 @@ Oyun ekranı. Önemli parçaları:
 ### Diğer dosyalar
 
 - **`MatchOverDialog.tsx`:** kazanan, kazanma nedeni, istatistik tablosu ve açılan başarımlar; rövanş ve çıkış düğmeleri.
-- **`PauseMenu.tsx`:** devam et, yeniden başlat, ana menü, hızlı ayarlar ve "Nasıl oynanır".
+- **`PauseMenu.tsx`:** devam et, yeniden başlat, ana menü, hızlı ayarlar, tema seçimi ve "Nasıl oynanır". Tema seçimi `settings/TableThemePicker.tsx`: her tema küçük bir masa olarak (çuha rengi, bant rengi, bir cep) çiziliyor; dokununca `updateSetting('theme', ...)` ile tema hemen değişiyor, masa ve paneller maç sürerken yeni renklere geçiyor.
 - **`PlayerPanel.tsx`:** sıranın kimde olduğu, oyuncunun grubu ve grubunda kalan toplar. Masaya yer kalsın diye küçük tutuldu; `memo` ile sarıldığı için sadece sıra ya da toplar değişince yeniden çiziliyor.
 - **`MatchStatsTable.tsx`, `ShotTimeline.tsx`, `MatchSummaryRow.tsx`:** maç sonu ve maç geçmişi ekranlarında ortak kullanılan bileşenler.
 - **`matchMessages.ts`:** vuruş sonucuna göre ekranın altında çıkan mesaj ("Faul: beyaz top cebe girdi" gibi).
@@ -448,7 +453,8 @@ Başarımlar iki tür bilgiye dayanıyor:
   - `updateSetting` önce ekrandaki değeri hemen değiştiriyor, sonra veritabanına yazıyor; ayar anında değişiyormuş gibi hissediliyor.
   - Dil ilk açılışta telefonun dilinden seçiliyor: Türkçe değilse İngilizce.
 - **`theme/`:**
-  - Her tema bir renk paleti ve masa renkleri içeriyor.
+  - Beş tema var: Neon (varsayılan), Classic, Aqua, Ruby, Chill. Her tema bir renk paleti ve masa renkleri içeriyor.
+  - Classic bilinen bilardo masası: yeşil çuha (`#1d7a3e`), koyu ahşap bantlar, fildişi elmaslar; menülerde koyu yeşil zemin ve altın sarısı vurgu.
   - `useTheme()` seçili temanın renklerini veriyor; bileşenlerde sabit renk yazılmıyor.
   - Vurgu renkli düğmelerde yazı rengi temanın koyu arka planı; beyaz yazı bu renklerin üstünde okunmuyordu.
 - **`i18n/`:**
@@ -484,7 +490,7 @@ Ortak bileşenler `src/components` içinde:
 
 ## 13. Testler
 
-Testler Jest ile, `npm test` komutuyla çalışıyor. 18 dosyada 107 test var.
+Testler Jest ile, `npm test` komutuyla çalışıyor. 19 dosyada 114 test var.
 
 - **Fizik** (`physics/__tests__`):
   - top önce kayar, yuvarlanmaya geçince hızının 5/7'sini korur;
@@ -521,6 +527,7 @@ Testler Jest ile, `npm test` komutuyla çalışıyor. 18 dosyada 107 test var.
   - atış yoksa güvenli oyun;
   - 60 rastgele masada seviye 10'un seviye 1'den daha çok top sokup daha az faul yapması.
 - **Şifre** (`account/password.test.ts`): doğru şifrenin kabulü, yanlış şifrenin ve farklı tuzun reddi.
+- **Nişan hareketi** (`game/aimGesture.test.ts`): parmak beyaz topun çevresinde 0,01 radyan dönünce nişanın da 0,01 radyan dönmesi; ters yöne negatif açı, topa doğru harekette dönüş olmaması; topa çok yakınken dönüşün en küçük yarıçapla sınırlanması; dokunulan topa nişan alınması, beyaz topa dokunmanın ve cebe girmiş topların yok sayılması.
 - **Topların dönüşü** (`render/ballOrientation.test.ts`): sağa çeyrek tur yuvarlanan topta öne bakan numaranın gidiş yönüne dönmesi; bir çevre boyu yuvarlanınca tam tur; 5000 adım sonra eksenlerin hâlâ birim uzunlukta ve dik olması; duran topun dönmemesi.
 - **Diğerleri:** başarım kuralları, maç kaydı ve başarım açma, ses seçimi, ayarların okunması, çeviri, biçimlendirme, raf dizilimi.
 
@@ -655,3 +662,9 @@ Her seviyenin ayrı tablosu var. Bir hesabın o seviyedeki en hızlı galibiyeti
 
 **Şema değişirse eski kullanıcıların verisi ne olur?**
 Veritabanının sürümü `PRAGMA user_version` içinde. Yeni bir migration eklenince sadece eksik olanlar sırayla çalışıyor; mevcut veri korunuyor.
+
+**Nişan neden parmağın olduğu yere dönmüyor?**
+İlk sürümde dönüyordu, ama telefonda parmak beyaz topu ve hedefi kapatıyordu; topa yakın dokunuşlarda küçük bir kayma istekayı büyük açılarla savuruyordu. Piyasadaki bilardo oyunlarındaki gibi parmak artık masanın herhangi bir yerinde sürüklenince isteka beyaz topun çevresinde parmakla aynı açıda dönüyor (`dragTurn`); bir topa dokunmak doğrudan o topa nişan aldırıyor. Güç çubuğu bırakılınca isteka 120 ms içinde öne gidip topa değiyor, vuruş ondan sonra başlıyor.
+
+**Tema maç sırasında nasıl değişiyor?**
+Tema bir ayar; duraklat menüsündeki seçici `updateSetting` ile ayarı değiştiriyor. Bütün bileşenler renkleri `useTheme()` ile okuduğu için masa, paneller ve düğmeler hemen yeni renklere geçiyor; maçın durumu etkilenmiyor.
