@@ -1,4 +1,4 @@
-export const THEME_NAMES = ['neon', 'aqua', 'ruby', 'chill'] as const;
+export const THEME_NAMES = ['neon', 'classic', 'aqua', 'ruby', 'chill'] as const;
 
 export type ThemeName = (typeof THEME_NAMES)[number];
 
@@ -62,6 +62,35 @@ export const themes: Record<ThemeName, Theme> = {
       diamond: '#ff9df0',
       railGlow: '#ff2bd6',
       ballGlow: true,
+    },
+  },
+  classic: {
+    label: 'Classic',
+    background: '#0c1a12',
+    backgroundTop: '#16301f',
+    backgroundBottom: '#07100b',
+    surface: '#13261a',
+    surfaceRaised: '#1b3324',
+    text: '#f3efe2',
+    muted: '#a9b8a4',
+    border: '#2d4a36',
+    accent: '#d9a441',
+    onAccent: '#0c1a12',
+    active: '#e3b45a',
+    success: '#5fbf7a',
+    warning: '#e08a4e',
+    glow: 'rgba(217, 164, 65, 0.20)',
+    titleGlowRadius: 0,
+    table: {
+      cloth: '#1d7a3e',
+      clothShade: '#13572b',
+      cushion: '#218a47',
+      rail: '#5a3118',
+      railEdge: '#8a5328',
+      pocket: '#070806',
+      diamond: '#f1e3bf',
+      railGlow: null,
+      ballGlow: false,
     },
   },
   aqua: {

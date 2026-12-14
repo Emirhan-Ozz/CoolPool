@@ -17,6 +17,7 @@ TRI_Z = 0.08
 SAMPLES = 192
 THEMES = {
     "neon": {"accent": "#ff2bd6", "top": "#1c0b30", "bottom": "#04040a", "neon": 9.0},
+    "classic": {"accent": "#d9a441", "top": "#16301f", "bottom": "#07100b", "neon": 5.0},
     "aqua": {"accent": "#29b6f6", "top": "#063556", "bottom": "#021a2e", "neon": 5.0},
     "ruby": {"accent": "#d65d6e", "top": "#3a1f27", "bottom": "#160d10", "neon": 5.0},
     "chill": {"accent": "#d97757", "top": "#35302b", "bottom": "#191817", "neon": 5.0},

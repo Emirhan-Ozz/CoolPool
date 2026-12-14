@@ -19,3 +19,7 @@ it('reads stored values and ignores unknown ones', () => {
     sound: false,
   });
 });
+
+it('keeps the classic table theme', () => {
+  expect(parseSettings({ theme: 'classic' }, 'tr').theme).toBe('classic');
+});

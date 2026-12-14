@@ -7,6 +7,10 @@ export const menuArt: Record<ThemeName, MenuArt> = {
     background: require('../../assets/menu/background-neon.jpg'),
     logo: require('../../assets/menu/logo-neon.png'),
   },
+  classic: {
+    background: require('../../assets/menu/background-classic.jpg'),
+    logo: require('../../assets/menu/logo-classic.png'),
+  },
   aqua: {
     background: require('../../assets/menu/background-aqua.jpg'),
     logo: require('../../assets/menu/logo-aqua.png'),
