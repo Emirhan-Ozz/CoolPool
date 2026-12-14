@@ -5,6 +5,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { useTranslation } from '@/i18n/useTranslation';
 import { SettingSwitch } from '@/settings/SettingSwitch';
+import { TableThemePicker } from '@/settings/TableThemePicker';
 import { useTheme } from '@/theme/useTheme';
 
 type PauseMenuProps = {
@@ -62,6 +63,11 @@ export function PauseMenu({
             <SettingSwitch setting="sound" label={t('settings.sound')} />
             <SettingSwitch setting="haptics" label={t('settings.haptics')} />
             <SettingSwitch setting="aimAssist" label={t('settings.aimAssist')} />
+            <AppText variant="label" style={styles.themeTitle}>
+              {t('settings.theme')}
+            </AppText>
+            <TableThemePicker />
+            <View style={styles.howTo} />
             <Button
               label={t('menu.howToPlay')}
               icon="help-circle-outline"
@@ -87,4 +93,6 @@ const styles = StyleSheet.create({
   column: { flex: 1, gap: 8, justifyContent: 'center' },
   title: { fontSize: 20, lineHeight: 26 },
   settings: { gap: 0 },
+  themeTitle: { marginTop: 4, marginBottom: 6 },
+  howTo: { height: 10 },
 });
