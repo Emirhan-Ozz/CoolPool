@@ -23,7 +23,7 @@ type PoolTableProps = {
   frames: SharedValue<BallFrame[]>;
   aim: SharedValue<Vec2>;
   showAim: boolean;
-  power: number;
+  pull: SharedValue<number>;
   showPaths: boolean;
   placement: PlacementArea | null;
 };
@@ -80,13 +80,13 @@ type AimLayerProps = {
   balls: Ball[];
   cueBall: Vec2;
   aim: SharedValue<Vec2>;
-  power: number;
+  pull: SharedValue<number>;
   showPaths: boolean;
 };
 
 // The aim line and the cue follow the aim shared value on the UI thread: moving a finger over the
 // table changes no React state.
-function AimLayer({ layout, balls, cueBall, aim, power, showPaths }: AimLayerProps) {
+function AimLayer({ layout, balls, cueBall, aim, pull, showPaths }: AimLayerProps) {
   const prediction = useDerivedValue(() => predictShot(balls, aim.get()));
 
   return (
@@ -98,7 +98,7 @@ function AimLayer({ layout, balls, cueBall, aim, power, showPaths }: AimLayerPro
         prediction={prediction}
         showPaths={showPaths}
       />
-      <CueStick layout={layout} cueBall={cueBall} aim={aim} power={power} />
+      <CueStick layout={layout} cueBall={cueBall} aim={aim} pull={pull} />
     </>
   );
 }
@@ -110,7 +110,7 @@ export function PoolTable({
   frames,
   aim,
   showAim,
-  power,
+  pull,
   showPaths,
   placement,
 }: PoolTableProps) {
@@ -144,7 +144,7 @@ export function PoolTable({
             balls={balls}
             cueBall={cueBall.position}
             aim={aim}
-            power={power}
+            pull={pull}
             showPaths={showPaths}
           />
         )}

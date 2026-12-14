@@ -1,7 +1,7 @@
 import { router, useIsFocused, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { MatchHighlights } from '@/achievements/achievementRules';
@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon';
 import { useRepositories } from '@/db/DatabaseProvider';
 import type { MatchAchievement } from '@/db/repositories/achievementRepository';
 import type { FinishedMatch } from '@/db/repositories/matchRepository';
+import { dragTurn, tapTarget } from '@/game/aimGesture';
 import { FineAim } from '@/game/FineAim';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
@@ -28,6 +29,7 @@ import { CUE_BALL } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
 import type { Strike, TipOffset } from '@/physics/strike';
 import { distance, length, normalize, rotate, subtract, vec, type Vec2 } from '@/physics/vector';
+import { MAX_PULL_BACK, TIP_GAP } from '@/render/CueStick';
 import { PoolTable } from '@/render/PoolTable';
 import { createTableLayout } from '@/render/tableLayout';
 import { isOnEight } from '@/rules/eightBall';
@@ -37,6 +39,11 @@ import { useTheme } from '@/theme/useTheme';
 
 const NO_SPIN: TipOffset = { side: 0, vertical: 0 };
 const GRAB_DISTANCE_PX = 36;
+const TAP_SLOP_PX = 8;
+const TAP_REACH_PX = 24;
+const MIN_TURN_RADIUS_PX = 120;
+const STRIKE_MS = 120;
+const STRIKE_CONTACT = -TIP_GAP / MAX_PULL_BACK;
 const CPU_THINK_MS = 700;
 const CPU_AIM_MS = 900;
 const CPU_INDEX = 1;
@@ -72,13 +79,21 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   // A shared value, not state: aiming redraws only the aim layer, on the UI thread.
   const aim = useSharedValue<Vec2>(vec(1, 0));
   const [power, setPower] = useState(0);
+  const pull = useSharedValue(0);
+  const [striking, setStriking] = useState(false);
+  const strikeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [tipOffset, setTipOffset] = useState(NO_SPIN);
   const [saveFailed, setSaveFailed] = useState(false);
   const [unlocked, setUnlocked] = useState<MatchAchievement[]>([]);
   const [leaving, setLeaving] = useState(false);
   const [paused, setPaused] = useState(false);
   const isFocused = useIsFocused();
-  const touchMode = useRef<'aim' | 'place'>('aim');
+  const touch = useRef({
+    mode: 'aim' as 'aim' | 'place',
+    last: vec(0, 0),
+    start: vec(0, 0),
+    moved: false,
+  });
   const matchNumber = useRef(0);
 
   const saveMatch = useCallback(
@@ -151,19 +166,37 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);
   const isCpuTurn = cpuLevel !== null && state.turn === CPU_INDEX && !isOver;
   const showAim = !isMoving && !isOver && cueBall !== undefined;
-  const canAim = showAim && !isCpuTurn;
+  const canAim = showAim && !isCpuTurn && !striking;
+
+  const changePower = useCallback(
+    (value: number) => {
+      setPower(value);
+      pull.set(value);
+    },
+    [pull],
+  );
+
+  const strike = (shot: Strike) => {
+    setStriking(true);
+    pull.set(withTiming(STRIKE_CONTACT, { duration: STRIKE_MS, easing: Easing.in(Easing.quad) }));
+    strikeTimer.current = setTimeout(() => {
+      shoot(shot);
+      setStriking(false);
+      changePower(0);
+    }, STRIKE_MS);
+  };
+
+  useEffect(() => () => clearTimeout(strikeTimer.current), []);
+
   const aimCpuShot = useEffectEvent((level: number) => {
     const plan = planCpuShot(balls, state, level);
     if (plan.placement) placeBall(CUE_BALL, plan.placement);
     aim.set(normalize(plan.strike.direction));
-    setPower(plan.strike.power);
+    changePower(plan.strike.power);
     return plan.strike;
   });
 
-  const fireCpuShot = useEffectEvent((strike: Strike) => {
-    shoot(strike);
-    setPower(0);
-  });
+  const fireCpuShot = useEffectEvent((shot: Strike) => strike(shot));
 
   useEffect(() => {
     if (!isCpuTurn || isMoving || paused || !isFocused || cpuLevel === null) return;
@@ -202,24 +235,47 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
     if (canPlaceBall(balls, CUE_BALL, spot, state.ballInHand)) placeBall(CUE_BALL, spot);
   };
 
+  const pagePoint = (event: GestureResponderEvent) =>
+    vec(event.nativeEvent.pageX, event.nativeEvent.pageY);
+
   const startTouch = (event: GestureResponderEvent) => {
     const point = touchPoint(event);
     const grabDistance = Math.max(BALL_RADIUS * 2, GRAB_DISTANCE_PX / layout.scale);
     const grabsCueBall =
       state.ballInHand !== null && cueBall && distance(point, cueBall.position) < grabDistance;
-    touchMode.current = grabsCueBall ? 'place' : 'aim';
-    if (!grabsCueBall) aimAt(point);
+    touch.current = {
+      mode: grabsCueBall ? 'place' : 'aim',
+      last: point,
+      start: pagePoint(event),
+      moved: false,
+    };
   };
 
   const moveTouch = (event: GestureResponderEvent) => {
     const point = touchPoint(event);
-    if (touchMode.current === 'place') moveCueBall(point);
-    else aimAt(point);
+    const current = touch.current;
+    if (current.mode === 'place') {
+      moveCueBall(point);
+      return;
+    }
+    if (!current.moved && distance(pagePoint(event), current.start) < TAP_SLOP_PX) return;
+    current.moved = true;
+    if (cueBall) {
+      const minRadius = MIN_TURN_RADIUS_PX / layout.scale;
+      aim.set(rotate(aim.get(), dragTurn(cueBall.position, current.last, point, minRadius)));
+    }
+    current.last = point;
+  };
+
+  const endTouch = (event: GestureResponderEvent) => {
+    if (touch.current.mode !== 'aim' || touch.current.moved) return;
+    const reach = Math.max(BALL_RADIUS * 1.5, TAP_REACH_PX / layout.scale);
+    const target = tapTarget(balls, touchPoint(event), reach);
+    if (target) aimAt(target);
   };
 
   const takeShot = () => {
-    shoot({ direction: aim.get(), power, tipOffset });
-    setPower(0);
+    strike({ direction: aim.get(), power, tipOffset });
     setTipOffset(NO_SPIN);
   };
 
@@ -258,6 +314,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
               onStartShouldSetResponder={() => canAim}
               onResponderGrant={startTouch}
               onResponderMove={moveTouch}
+              onResponderRelease={endTouch}
             >
               <PoolTable
                 layout={layout}
@@ -266,7 +323,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
                 frames={frames}
                 aim={aim}
                 showAim={showAim}
-                power={power}
+                pull={pull}
                 showPaths={aimAssist}
                 placement={canAim ? state.ballInHand : null}
               />
@@ -285,7 +342,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
       </View>
 
       <View style={styles.controlPanel}>
-        <PowerBar power={power} disabled={!canAim} onChange={setPower} onRelease={takeShot} />
+        <PowerBar power={power} disabled={!canAim} onChange={changePower} onRelease={takeShot} />
         <FineAim disabled={!canAim} onTurn={turnAim} />
       </View>
 

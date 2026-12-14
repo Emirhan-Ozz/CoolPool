@@ -10,27 +10,28 @@ type CueStickProps = {
   layout: TableLayout;
   cueBall: Vec2;
   aim: SharedValue<Vec2>;
-  power: number;
+  pull: SharedValue<number>;
 };
 
 const CUE_LENGTH = 1.2;
-const MAX_PULL_BACK = 0.25;
-const TIP_GAP = 0.012;
+export const MAX_PULL_BACK = 0.25;
+export const TIP_GAP = 0.012;
 
-export function CueStick({ layout, cueBall, aim, power }: CueStickProps) {
+export function CueStick({ layout, cueBall, aim, pull }: CueStickProps) {
   const { scale: pixels } = layout;
-  const tipDistance = BALL_RADIUS + TIP_GAP + power * MAX_PULL_BACK;
   const width = BALL_RADIUS * pixels * 0.55;
   const toScreen = (point: Vec2) => {
     'worklet';
     return vec((point.x + RAIL_SIZE) * pixels, (point.y + RAIL_SIZE) * pixels);
   };
-  const tip = useDerivedValue(() =>
-    toScreen(add(cueBall, scale(normalize(aim.get()), -tipDistance))),
-  );
-  const butt = useDerivedValue(() =>
-    toScreen(add(cueBall, scale(normalize(aim.get()), -(tipDistance + CUE_LENGTH)))),
-  );
+  const tip = useDerivedValue(() => {
+    const tipDistance = BALL_RADIUS + TIP_GAP + pull.get() * MAX_PULL_BACK;
+    return toScreen(add(cueBall, scale(normalize(aim.get()), -tipDistance)));
+  });
+  const butt = useDerivedValue(() => {
+    const tipDistance = BALL_RADIUS + TIP_GAP + pull.get() * MAX_PULL_BACK;
+    return toScreen(add(cueBall, scale(normalize(aim.get()), -(tipDistance + CUE_LENGTH))));
+  });
 
   return (
     <Group>

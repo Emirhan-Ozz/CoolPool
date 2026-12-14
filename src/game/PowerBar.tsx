@@ -13,6 +13,7 @@ type PowerBarProps = {
 };
 
 const MIN_SHOT_POWER = 0.03;
+const CUE_TRAVEL = 0.6;
 
 export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps) {
   const theme = useTheme();
@@ -56,6 +57,14 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
             },
           ]}
         />
+        <View
+          pointerEvents="none"
+          style={[styles.cue, { transform: [{ translateY: power * trackHeight * CUE_TRAVEL }] }]}
+        >
+          <View style={styles.cueTip} />
+          <View style={styles.cueShaft} />
+          <View style={styles.cueButt} />
+        </View>
       </View>
       <AppText variant="caption" style={styles.caption}>
         {t('common.percent', { value: Math.round(power * 100) })}
@@ -69,5 +78,29 @@ const styles = StyleSheet.create({
   caption: { fontSize: 11, lineHeight: 14 },
   track: { flex: 1, width: 34, borderRadius: 12, borderWidth: 1, overflow: 'hidden' },
   fill: { width: '100%', borderRadius: 12 },
+  cue: {
+    position: 'absolute',
+    top: 6,
+    bottom: 0,
+    left: '50%',
+    width: 8,
+    marginLeft: -4,
+    alignItems: 'center',
+  },
+  cueTip: {
+    width: 6,
+    height: 5,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
+    backgroundColor: '#3a6fb0',
+  },
+  cueShaft: { width: 6, flex: 3, backgroundColor: '#e3c79a' },
+  cueButt: {
+    width: 8,
+    flex: 2,
+    borderBottomLeftRadius: 4,
+    borderBottomRightRadius: 4,
+    backgroundColor: '#5a3118',
+  },
   disabled: { opacity: 0.4 },
 });
