@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "CoolPool",
-    "slug": "CoolPool",
+    "name": "CueStrike",
+    "slug": "CueStrike",
     "version": "1.0.0",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
@@ -40,6 +40,6 @@
       "expo-font",
       "expo-image"
     ],
-    "scheme": "coolpool"
+    "scheme": "cuestrike"
   }
 }

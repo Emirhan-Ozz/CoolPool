@@ -94,9 +94,9 @@ export default function MenuScreen() {
         <View style={[styles.half, styles.brand]}>
           <Image source={art.logo} style={styles.logo} contentFit="contain" accessible={false} />
           <AppText style={styles.title} accessibilityRole="header">
-            Cool
+            Cue
             <AppText style={[styles.title, titleGlow]} color={theme.accent}>
-              Pool
+              Strike
             </AppText>
           </AppText>
           <AppText color={theme.muted} style={styles.tagline}>
