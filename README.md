@@ -87,8 +87,8 @@ Tüm kütüphaneler, sürümleri, lisansları ve kullanılan dış bilgiler [KAY
 Gerekenler: [Node.js](https://nodejs.org) 22.13 veya üstü, Git, telefonda **Expo Go** (SDK 58) ya da Android emülatörü.
 
 ```powershell
-git clone https://github.com/Emirhan-Ozz/CoolPool.git
-cd CoolPool
+git clone https://github.com/Emirhan-Ozz/CueStrike.git
+cd CueStrike
 npm install
 npx expo start
 ```
@@ -119,7 +119,7 @@ npx expo start --localhost
 ## Klasör yapısı
 
 ```
-CoolPool/
+CueStrike/
 ├── app/                    Ekranlar (expo-router: her dosya bir ekran)
 │   ├── index.tsx           Ana menü
 │   ├── account.tsx         Giriş yapma ve kayıt olma

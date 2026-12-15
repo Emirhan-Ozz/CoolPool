@@ -6,7 +6,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 
 | Konu                 | Karar                                                                                                                                                                                                    |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Uygulama adı         | Önce CoolPool; 15 Aralık 2026'da istekayla vuruş eklenince CueStrike oldu. Veritabanı dosyası da `cuestrike.db` oldu, eski test verileri taşınmadı                                                       |
+| Uygulama adı         | Önce CoolPool; 15 Aralık 2026'da istekayla vuruş eklenince CueStrike oldu. Veritabanı dosyası `cuestrike.db`, GitHub deposu ve proje klasörü de CueStrike oldu; eski test verileri taşınmadı             |
 | Oyun                 | Sadece 8 top. Önce yalnızca 2 kişi aynı cihazda planlandı; sonra kullanıcıların kayıt olup 1–10 seviyeli bilgisayara karşı oynaması ve seviye seviye liderlik tablosu istendi. İki kişilik mod da kaldı. |
 | Fizik                | Oyun motoru ve hazır fizik kütüphanesi yok; saf TypeScript                                                                                                                                               |
 | Çizim                | `@shopify/react-native-skia` + `react-native-reanimated`                                                                                                                                                 |
