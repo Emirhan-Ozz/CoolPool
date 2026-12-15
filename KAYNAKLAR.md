@@ -1,6 +1,6 @@
 # Kaynaklar
 
-CoolPool'da kullanılan tüm üçüncü taraf kütüphaneler, dış bilgi kaynakları ve uyarlanan formüller.
+CueStrike'ta kullanılan tüm üçüncü taraf kütüphaneler, dış bilgi kaynakları ve uyarlanan formüller.
 
 ## Kütüphaneler
 

@@ -1,4 +1,4 @@
-# CoolPool kod anlatımı
+# CueStrike kod anlatımı
 
 Bu belge, kodun içinde yorum satırı yazmak yerine hazırlandı. Her bölüm bir klasörü anlatıyor: ne yaptığını, nasıl çalıştığını ve neden öyle yazıldığını. Dosya adları kodu açıp takip edebilmek için verildi.
 
@@ -49,7 +49,7 @@ Fizik ve kural motoru React, ekran ya da veritabanı bilmiyor. Bu iki bilgiyi sa
 
 `app/_layout.tsx` uygulamanın kökü. Sağlayıcılar (provider) iç içe şu sırayla kuruluyor:
 
-1. **`DatabaseProvider`** (`src/db/DatabaseProvider.tsx`): expo-sqlite'ın `SQLiteProvider` bileşeniyle `coolpool.db` dosyasını açıyor. Açılırken `initializeDatabase` çalışıyor (bkz. [8](#8-veritabanı-srcdb)). Sonra repository'leri oluşturup React context ile alttaki tüm ekranlara veriyor.
+1. **`DatabaseProvider`** (`src/db/DatabaseProvider.tsx`): expo-sqlite'ın `SQLiteProvider` bileşeniyle `cuestrike.db` dosyasını açıyor. Açılırken `initializeDatabase` çalışıyor (bkz. [8](#8-veritabanı-srcdb)). Sonra repository'leri oluşturup React context ile alttaki tüm ekranlara veriyor.
 2. **`SettingsProvider`** (`src/settings/SettingsProvider.tsx`): Ayarları veritabanından bir kez okuyor. Ayarlar gelene kadar hiçbir şey çizmiyor; böylece uygulama bir an yanlış tema ya da yanlış dille görünmüyor. Ayarlar okunamazsa hatayı aşağıdaki hata ekranına bırakıyor.
    Uygulama baştan sona yatay çalışıyor. `app.json` içindeki `"orientation": "landscape"` ayarı Android'e bunu bildiriyor. `_layout.tsx` de açılışta `ScreenOrientation.lockAsync(LANDSCAPE)` ile ekranı yataya kilitliyor; Expo Go gibi ayarı kendisi uygulamayan ortamlarda da aynı sonuç alınıyor. Ekranlar arasında geçerken telefon hiç dönmüyor. Durum çubuğu da tüm uygulamada gizli, çünkü yatayda dikey alan dar.
 

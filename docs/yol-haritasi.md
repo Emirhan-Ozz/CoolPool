@@ -1,4 +1,4 @@
-# CoolPool yol haritası
+# CueStrike yol haritası
 
 Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 
@@ -6,6 +6,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 
 | Konu                 | Karar                                                                                                                                                                                                    |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Uygulama adı         | Önce CoolPool; 15 Aralık 2026'da istekayla vuruş eklenince CueStrike oldu. Veritabanı dosyası da `cuestrike.db` oldu, eski test verileri taşınmadı                                                       |
 | Oyun                 | Sadece 8 top. Önce yalnızca 2 kişi aynı cihazda planlandı; sonra kullanıcıların kayıt olup 1–10 seviyeli bilgisayara karşı oynaması ve seviye seviye liderlik tablosu istendi. İki kişilik mod da kaldı. |
 | Fizik                | Oyun motoru ve hazır fizik kütüphanesi yok; saf TypeScript                                                                                                                                               |
 | Çizim                | `@shopify/react-native-skia` + `react-native-reanimated`                                                                                                                                                 |
@@ -51,7 +52,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Hesaplar: kayıt, giriş, çıkış; oturum uygulama kapanınca da sürüyor; ana ekranın sol üstünde hesap düğmesi
 - Bilgisayar rakibi (`src/ai`): seviye 1–10, hayalet top atışları, sürtünmeden güç hesabı, top elde yerleştirme, güvenli oyun; oyun ekranında bilgisayar düşünüp nişan alıyor, sonra vuruyor
 - Bilgisayara karşı maçların `cpu_matches` tablosuna kaydı ve liderlik ekranında seviye seviye tablo
-- Yatay düzen: tüm uygulama yatay; giriş ekranında CoolPool logosu ortada, altında "Yeni maç" ve tek sıra hâlinde beş kısayol kutusu, oyuncu formu iki sütun, profil istatistikleri satırda beş kutu, kurallar metni okunur genişlikte
+- Yatay düzen: tüm uygulama yatay; giriş ekranında logo ortada, altında "Yeni maç" ve tek sıra hâlinde beş kısayol kutusu, oyuncu formu iki sütun, profil istatistikleri satırda beş kutu, kurallar metni okunur genişlikte
 - Galaxy S10 Plus geri bildirimleri: küçük düğmeler, sol üstte hesap düğmesi, neon çizginin üstünde alt yazı, ortalanmış logo, büyük masa ve küçük kontroller, takılmadan nişan, ince ayar, 360° dönen toplar, ana ekrana dönen "Ana menü"
 - Classic tema (yeşil çuha, ahşap bant) ve maç sırasında duraklat menüsünden tema değiştirme
 - Piyasadaki bilardo oyunları gibi göreli nişan: parmak masanın her yerinde sürüklenince isteka beyaz topun çevresinde döner, topa dokunmak o topa nişan aldırır; güç çubuğu isteka biçiminde, bırakınca isteka öne gidip topa vurur (bilgisayar da)

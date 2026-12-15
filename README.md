@@ -1,4 +1,4 @@
-# CoolPool
+# CueStrike
 
 Bir 8 top bilardo oyunu. Kayıt olup 1 ile 10 arasında bir zorluk seviyesindeki bilgisayara karşı oynayabilir ya da aynı telefonda bir arkadaşınla sırayla oynayabilirsin. Bilgisayarı yenenler her seviyenin kendi liderlik tablosunda, en hızlı galibiyetlerine göre sıralanıyor. Fizik motoru, kural motoru, bilgisayar rakibi ve tüm görsel çizimler hazır bir oyun motoru kullanılmadan TypeScript ile yazıldı. Hesaplar, oyuncular, maçlar, istatistikler, başarımlar ve ayarlar telefondaki SQLite veritabanında saklanıyor; internet bağlantısı gerekmiyor.
 
@@ -187,7 +187,7 @@ flowchart TD
 
 ## Veritabanı şeması
 
-Lokal SQLite (`coolpool.db`), 8 tablo. Şema `src/db/migrations.ts` içinde, sürümü `PRAGMA user_version` ile tutuluyor. Yabancı anahtarlar açık (`PRAGMA foreign_keys = ON`), sık sorgulanan sütunlarda index var.
+Lokal SQLite (`cuestrike.db`), 8 tablo. Şema `src/db/migrations.ts` içinde, sürümü `PRAGMA user_version` ile tutuluyor. Yabancı anahtarlar açık (`PRAGMA foreign_keys = ON`), sık sorgulanan sütunlarda index var.
 
 ```mermaid
 erDiagram
