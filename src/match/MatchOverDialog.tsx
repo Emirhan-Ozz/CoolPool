@@ -1,4 +1,4 @@
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AchievementBadge } from '@/achievements/AchievementBadge';
 import { achievementText } from '@/achievements/achievementText';
@@ -80,21 +80,23 @@ export function MatchOverDialog({
               {unlocked.length > 0 && (
                 <View style={styles.unlocked}>
                   <AppText variant="label">{t('summary.unlocked')}</AppText>
-                  {unlocked.map((achievement) => (
-                    <View
-                      key={`${achievement.playerId}-${achievement.key}`}
-                      style={styles.badgeRow}
-                    >
-                      <AchievementBadge iconKey={achievement.iconKey} size={30} />
-                      <AppText variant="caption" numberOfLines={1} style={styles.badgeText}>
-                        <AppText variant="caption" color={theme.text}>
-                          {achievementText(achievement, language).title}
+                  <ScrollView style={styles.badgeList} contentContainerStyle={styles.badgeGrid}>
+                    {unlocked.map((achievement) => (
+                      <View
+                        key={`${achievement.playerId}-${achievement.key}`}
+                        style={styles.badgeRow}
+                      >
+                        <AchievementBadge iconKey={achievement.iconKey} size={24} />
+                        <AppText variant="caption" numberOfLines={1} style={styles.badgeText}>
+                          <AppText variant="caption" color={theme.text}>
+                            {achievementText(achievement, language).title}
+                          </AppText>
+                          {' · '}
+                          {players.find(({ id }) => id === achievement.playerId)?.name}
                         </AppText>
-                        {' · '}
-                        {players.find(({ id }) => id === achievement.playerId)?.name}
-                      </AppText>
-                    </View>
-                  ))}
+                      </View>
+                    ))}
+                  </ScrollView>
                 </View>
               )}
             </View>
@@ -119,6 +121,8 @@ const styles = StyleSheet.create({
   actions: { alignSelf: 'stretch', gap: 10, marginTop: 6 },
   details: { flex: 1.2, gap: 12, justifyContent: 'center' },
   unlocked: { gap: 6 },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  badgeList: { maxHeight: 132 },
+  badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 },
+  badgeRow: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 6 },
   badgeText: { flex: 1 },
 });

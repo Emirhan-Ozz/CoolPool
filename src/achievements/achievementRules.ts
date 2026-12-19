@@ -6,10 +6,15 @@ import type { Strike } from '@/physics/strike';
 import type { MatchState } from '@/rules/eightBall';
 
 export const DRAW_THRESHOLD = -0.3;
+export const FOLLOW_THRESHOLD = 0.3;
+export const SIDE_THRESHOLD = 0.3;
 const TABLE_RUN_BALLS = 8;
+const QUICK_WIN_SEC = 600;
 
 export type MatchHighlights = {
   drawPot: [boolean, boolean];
+  followPot: [boolean, boolean];
+  sidePot: [boolean, boolean];
   bankEight: boolean;
   tableRun: boolean;
 };
@@ -18,6 +23,8 @@ export type PlayerHistory = { matches: number; currentStreak: number };
 
 export const noHighlights = (): MatchHighlights => ({
   drawPot: [false, false],
+  followPot: [false, false],
+  sidePot: [false, false],
   bankEight: false,
   tableRun: false,
 });
@@ -42,11 +49,17 @@ export function collectHighlights(
   const legalPots = after.stats[player].ballsPotted - before.stats[player].ballsPotted;
   const wonByEight = after.winner === player && after.winReason === 'eight_potted';
 
-  const drawPot = [...highlights.drawPot] as MatchHighlights['drawPot'];
-  if (legalPots > 0 && strike.tipOffset.vertical <= DRAW_THRESHOLD) drawPot[player] = true;
+  const { side, vertical } = strike.tipOffset;
+  const mark = (marks: [boolean, boolean], hit: boolean) => {
+    const next = [...marks] as [boolean, boolean];
+    if (legalPots > 0 && hit) next[player] = true;
+    return next;
+  };
 
   return {
-    drawPot,
+    drawPot: mark(highlights.drawPot, vertical <= DRAW_THRESHOLD),
+    followPot: mark(highlights.followPot, vertical >= FOLLOW_THRESHOLD),
+    sidePot: mark(highlights.sidePot, Math.abs(side) >= SIDE_THRESHOLD),
     bankEight: highlights.bankEight || (wonByEight && eightBankedIn(events)),
     tableRun:
       highlights.tableRun || (wonByEight && before.currentRun + legalPots >= TABLE_RUN_BALLS),
@@ -60,6 +73,7 @@ export function earnedAchievements(
 ) {
   return match.playerStats.map((stats, index) => {
     const isWinner = stats.playerId === match.winnerId;
+    const ownShots = match.shots.filter((shot) => shot.playerId === stats.playerId);
     const earned: Record<AchievementKey, boolean> = {
       first_win: isWinner,
       break_pot: stats.breakPots > 0,
@@ -69,6 +83,20 @@ export function earnedAchievements(
       ten_matches: history[index].matches >= 10,
       bank_eight: isWinner && highlights.bankEight,
       draw_pot: highlights.drawPot[index],
+      first_match: history[index].matches >= 1,
+      first_pot: stats.ballsPotted >= 1,
+      double_pot: ownShots.some((shot) => shot.pottedCount >= 2 && shot.foulType === null),
+      run_three: stats.longestRun >= 3,
+      five_pots: stats.ballsPotted >= 5,
+      follow_pot: highlights.followPot[index],
+      side_pot: highlights.sidePot[index],
+      quick_win: isWinner && match.durationSec < QUICK_WIN_SEC,
+      three_matches: history[index].matches >= 3,
+      break_and_run:
+        isWinner &&
+        match.winReason === 'eight_potted' &&
+        match.shots.length > 0 &&
+        ownShots.length === match.shots.length,
     };
     return (Object.keys(earned) as AchievementKey[]).filter((key) => earned[key]);
   }) as [AchievementKey[], AchievementKey[]];

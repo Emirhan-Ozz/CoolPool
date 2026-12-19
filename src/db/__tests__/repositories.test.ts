@@ -56,7 +56,7 @@ describe('initializeDatabase', () => {
     await initializeDatabase(db);
 
     expect(await repositories.players.list()).toHaveLength(2);
-    expect(await repositories.achievements.listForPlayer(ada)).toHaveLength(8);
+    expect(await repositories.achievements.listForPlayer(ada)).toHaveLength(18);
   });
 });
 

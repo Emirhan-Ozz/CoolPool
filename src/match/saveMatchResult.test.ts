@@ -53,7 +53,10 @@ it('saves the match and reports achievements unlocked for the first time', async
   const first = await play(ada, { playerStats: [stats(ada), stats(can, { breakPots: 1 })] });
   expect(first.unlocked).toEqual([
     { playerId: ada, key: 'first_win' },
+    { playerId: ada, key: 'first_match' },
+    { playerId: ada, key: 'quick_win' },
     { playerId: can, key: 'break_pot' },
+    { playerId: can, key: 'first_match' },
   ]);
 
   const second = await play(ada);
@@ -66,7 +69,15 @@ it('unlocks the streak achievement on the third win in a row', async () => {
   await play(ada);
   const third = await play(ada);
 
-  expect(third.unlocked).toEqual([{ playerId: ada, key: 'win_streak_3' }]);
+  expect(third.unlocked).toEqual([
+    { playerId: ada, key: 'win_streak_3' },
+    { playerId: ada, key: 'three_matches' },
+    { playerId: can, key: 'three_matches' },
+  ]);
   const unlockedInMatch = await repositories.achievements.listForMatch(third.matchId);
-  expect(unlockedInMatch.map(({ key }) => key)).toEqual(['win_streak_3']);
+  expect(unlockedInMatch.map(({ key }) => key)).toEqual([
+    'win_streak_3',
+    'three_matches',
+    'three_matches',
+  ]);
 });
