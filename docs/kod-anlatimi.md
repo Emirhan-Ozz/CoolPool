@@ -365,7 +365,7 @@ Repository'ler sadece bu tipi biliyor. Testlerde aynı 5 metodu Node'un yerleşi
    - Şemanın sürümü `PRAGMA user_version` içinde tutuluyor.
    - Uygulama açılınca, veritabanının sürümünden sonraki her migration sırayla ve kendi transaction'ı içinde çalışıyor.
    - Şema ileride değişirse diziye yeni bir migration eklemek yetiyor; eski kullanıcının verisi korunuyor.
-4. **Başarım seed'i** (`seedAchievements.ts`): 8 başarım `INSERT ... ON CONFLICT (key) DO UPDATE` ile ekleniyor. Uygulama her açıldığında çalışıyor ama çift kayıt oluşturmuyor; metin değişirse güncelliyor.
+4. **Başarım seed'i** (`seedAchievements.ts`): 18 başarım `INSERT ... ON CONFLICT (key) DO UPDATE` ile ekleniyor. Uygulama her açıldığında çalışıyor ama çift kayıt oluşturmuyor; metin değişirse güncelliyor.
 
 ### Şema kararları
 
@@ -414,6 +414,8 @@ Başarımlar iki tür bilgiye dayanıyor:
 
 1. **Sadece vuruş anında bilinenler** (`collectHighlights`), maç sırasında her vuruştan sonra toplanıyor:
    - **Geri çekmeyle sokuş:** alt falso (dikey değer ≤ −0,3) ile kurallı top sokmak.
+   - **Takip vuruşuyla sokuş:** üst falso (dikey değer ≥ 0,3) ile kurallı top sokmak.
+   - **Yan falsoyla sokuş:** yatay falsonun büyüklüğü en az 0,3 iken kurallı top sokmak.
    - **Banttan 8:** maçı bitiren 8 numaranın, cebe girmeden önce banda değmesi. Olay listesinde 8'in `cushionHit` olayı, `pocketed` olayından önce geliyorsa.
    - **Masayı temizle:** maçı kazanan vuruşta, o oyuncunun kesintisiz serisinin 8 topa ulaşması.
 2. **Maç sonucu ve geçmiş** (`earnedAchievements`), maç kaydedildikten sonra hesaplanıyor:
@@ -421,9 +423,15 @@ Başarımlar iki tür bilgiye dayanıyor:
    - açılışta top sokma;
    - faulsüz galibiyet;
    - 3 maçlık galibiyet serisi (veritabanından);
-   - 10 maç (veritabanından).
+   - 1, 3 ve 10 maç (veritabanından);
+   - maçta en az 1 ve en az 5 top sokmak, üst üste 3 top sokmak;
+   - tek vuruşta faulsüz iki top sokmak (maçın vuruş listesindeki `pottedCount`);
+   - 10 dakikadan kısa sürede kazanmak;
+   - **Açılıştan Bitiriş (zor):** 8 numarayı kurallı sokarak kazanmak ve maçtaki bütün vuruşların kazanana ait olması. Rakip hiç vuruş yapmadıysa açılışı yapan kazanan oyuncudur.
 
 `earnedAchievements` saf bir fonksiyon; testleri veritabanı olmadan yazılabiliyor. Başarım zaten açıksa tekrar açılmıyor; sadece ilk açıldığı maç kaydediliyor.
+
+İlk maçta birkaç başarım aynı anda açılabildiği için `MatchOverDialog` onları iki sütunlu, kaydırılabilir bir listede gösteriyor.
 
 ## 10. Ses ve titreşim: `src/feedback`
 
@@ -490,7 +498,7 @@ Ortak bileşenler `src/components` içinde:
 
 ## 13. Testler
 
-Testler Jest ile, `npm test` komutuyla çalışıyor. 19 dosyada 114 test var.
+Testler Jest ile, `npm test` komutuyla çalışıyor. 19 dosyada 120 test var.
 
 - **Fizik** (`physics/__tests__`):
   - top önce kayar, yuvarlanmaya geçince hızının 5/7'sini korur;

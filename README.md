@@ -55,7 +55,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 - **Maç kaydı:** her maçın sonucu, süresi, iki oyuncunun istatistikleri ve tüm vuruşlar veritabanına yazılıyor.
 - **Maç geçmişi ve detayı:** istatistik tablosu, açılan başarımlar, vuruş zaman çizelgesi.
 - **Liderlik tablosu ve oyuncu profili:** galibiyet oranı, sokulan top, faul ortalaması, en uzun seri, galibiyet serileri. Hepsi SQL toplama sorgularıyla hesaplanıyor.
-- **8 başarım:** ilk galibiyet, açılışta top sokma, faulsüz maç, 3 maçlık galibiyet serisi, masayı tek seferde temizleme, 10 maç, banttan 8, geri çekmeyle sokuş.
+- **18 başarım:** ilk galibiyet, açılışta top sokma, faulsüz maç, 3 maçlık galibiyet serisi, masayı tek seferde temizleme, 10 maç, banttan 8, geri çekmeyle sokuş. Bunlara ilk maç, ilk top, tek vuruşta iki top, üst üste 3 top, bir maçta 5 top, takip vuruşuyla sokuş, yan falsoyla sokuş, 10 dakikadan kısa galibiyet ve 3 maç gibi kolay başarımlar eklendi. En zoru "Açılıştan Bitiriş": açılışı yapıp rakibe hiç sıra vermeden kazanmak.
 - **Duraklat menüsü:** devam et, yeniden başlat, ana menü, hızlı ayarlar. Telefonun geri tuşu da menüyü açıyor; vuruş sürerken toplar duruyor.
 - **Ses ve titreşim:** top, bant ve cep sesleri fizik olaylarından çalıyor, çarpmanın şiddeti sese yansıyor.
 - **5 tema** (Neon, Classic, Aqua, Ruby, Chill): menüler ve masa çuhası temaya göre değişiyor; Classic yeşil çuhalı, ahşap bantlı bilinen bilardo masası, Neon'da bantlar ve toplar ışıldıyor. Tema ayarlardan ya da maç sırasında duraklat menüsünden değiştirilebiliyor. Ana ekranın 3B arka planı ve logosu her tema için ayrı render edildi.
@@ -280,7 +280,7 @@ erDiagram
 | `matches`             | Her maçın oyuncuları, kazananı, kazanma nedeni ve süresi.                                                                                                  |
 | `match_player_stats`  | Bir maçta her oyuncunun grubu, sokduğu top, faul, vuruş, açılışta sokulan top ve en uzun serisi.                                                           |
 | `shots`               | Maçtaki her vuruş: kim vurdu, kaç top girdi, faul türü. Maç detayındaki zaman çizelgesi buradan geliyor.                                                   |
-| `achievements`        | 8 başarımın iki dildeki adı ve açıklaması (uygulama açılışında seed ediliyor).                                                                             |
+| `achievements`        | 18 başarımın iki dildeki adı ve açıklaması (uygulama açılışında seed ediliyor).                                                                            |
 | `player_achievements` | Hangi oyuncunun hangi başarımı, hangi maçta, ne zaman açtığı.                                                                                              |
 | `settings`            | Tema, dil, ses, titreşim, nişan yardımı.                                                                                                                   |
 
@@ -288,7 +288,7 @@ Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile;
 
 ## Testler
 
-19 test dosyasında 114 test var:
+19 test dosyasında 120 test var:
 
 - **Fizik:** durma, takip ve geri çekme, 90 derece ayrılma, enerjinin artmaması, bant, cep, aynı vuruşun aynı sonucu vermesi, nişan tahmini, her yönde nişan çizgisinin ince adımlı bir aramayla aynı yerde durması.
 - **Kurallar:** açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, beyaz top yerleştirme.

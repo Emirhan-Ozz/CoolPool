@@ -17,7 +17,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 | Veritabanı           | Sadece lokal `expo-sqlite`                                                                                                                                                                               |
 | Test cihazı          | Önce Android emülatörü (`Medium_Phone`), sonra Galaxy S10 Plus                                                                                                                                           |
 | Kod içi yorum        | Yok; açıklamalar ayrı bir anlatım dosyasında olacak                                                                                                                                                      |
-| Başarımlar           | Şimdilik 8 tane (`src/db/seedAchievements.ts`), proje oturunca eklenecek                                                                                                                                 |
+| Başarımlar           | 18 tane (`src/db/seedAchievements.ts`): 17 kolay ve orta, 1 zor (Açılıştan Bitiriş); yalnızca iki kişilik maçlarda açılıyor                                                                              |
 | Hesaplar             | Bulut yok; hesaplar telefonda, kullanıcı adı ve şifreyle. Şifre tuzlu PBKDF2-SHA256 hash olarak saklanıyor (2000 tekrar)                                                                                 |
 | Bilgisayar rakibi    | Seviye 1–10, oyuncu seviyeyi serbestçe seçiyor; fizik simülasyonu yerine geometriyle atış seçiyor                                                                                                        |
 | Bilgisayar liderliği | Her seviyenin ayrı tablosu; en hızlı galibiyet, eşitlikte bilgisayarın masada bıraktığı top                                                                                                              |
@@ -39,7 +39,7 @@ Son teslim: **22 Aralık 2026, 23.59**. Sunum: **23 Aralık 2026**.
 - Yatay oyun ekranı: Skia masa, toplar, isteka, nişan çizgisi, güç çubuğu, falso seçici, ince ayar pedi
 - 8 top kural motoru (`src/rules`): açık masa, grup atama, 4 faul türü, top elde, 8 ile kazanma ve kaybetme, oyuncu istatistikleri
 - Maç akışı: oyuncu seçimi ve kırış sırası, sıra ve grup gösteren oyuncu panelleri, beyaz topu sürükleyerek yerleştirme, maç sonunda veritabanına kayıt, rövanş, maçtan çıkış onayı
-- Başarımlar (`src/achievements`): 8 başarımın kuralları; vuruş anındaki falso ve fizik olaylarından geri çekme, banttan 8 ve masa temizleme tespiti; maç kaydından sonra seri ve maç sayısı veritabanından okunarak açılıyor
+- Başarımlar (`src/achievements`): 18 başarımın kuralları; vuruş anındaki falso ve fizik olaylarından geri çekme, takip, yan falso, banttan 8 ve masa temizleme tespiti; maç kaydından sonra seri ve maç sayısı veritabanından okunarak açılıyor
 - Maç sonu özeti: kazanan, iki oyuncunun maç istatistikleri, o maçta açılan başarımlar
 - Maç geçmişi ve maç detayı (oyuncular, sonuç, süre, istatistik tablosu, açılan başarımlar, vuruş zaman çizelgesi)
 - Liderlik tablosu ve oyuncu profili (SQL toplama sorgularıyla 10 istatistik, galibiyet serileri, başarım rozetleri, son maçlar)
