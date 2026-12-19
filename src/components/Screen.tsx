@@ -63,9 +63,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   back: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },

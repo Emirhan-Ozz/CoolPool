@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   name: { flex: 1 },
   section: { gap: 8 },
-  input: { minHeight: 44, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
+  input: { minHeight: 40, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
   options: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   option: { width: '12%', alignItems: 'center' },
   color: {

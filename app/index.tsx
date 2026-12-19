@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     left: 16,
     zIndex: 1,
     maxWidth: 200,
-    minHeight: 34,
+    minHeight: 32,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', alignSelf: 'stretch', gap: 10 },
   tile: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 44,
     paddingHorizontal: 6,
     paddingVertical: 6,
     borderRadius: 12,

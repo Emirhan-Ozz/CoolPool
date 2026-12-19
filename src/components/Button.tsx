@@ -29,6 +29,7 @@ export function Button({ label, onPress, icon, variant = 'primary', disabled }: 
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      hitSlop={HIT_SLOP}
       onPress={() => {
         vibrate('tap');
         onPress();
@@ -40,7 +41,7 @@ export function Button({ label, onPress, icon, variant = 'primary', disabled }: 
         disabled && styles.disabled,
       ]}
     >
-      {icon && <Icon name={icon} size={18} color={colors.content} />}
+      {icon && <Icon name={icon} size={16} color={colors.content} />}
       <AppText variant="label" color={colors.content} style={styles.label}>
         {label}
       </AppText>
@@ -48,18 +49,20 @@ export function Button({ label, onPress, icon, variant = 'primary', disabled }: 
   );
 }
 
+const HIT_SLOP = { top: 5, bottom: 5 };
+
 const styles = StyleSheet.create({
   button: {
-    minHeight: 38,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderRadius: 11,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
   },
-  label: { fontSize: 14, lineHeight: 18 },
+  label: { fontSize: 13, lineHeight: 17 },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.4 },
 });

@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   board: { flex: 1 },
   levels: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8 },
   chip: {
-    minHeight: 36,
+    minHeight: 34,
     minWidth: 40,
     paddingHorizontal: 12,
     borderWidth: 1,

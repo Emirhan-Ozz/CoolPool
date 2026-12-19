@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   group: { flexDirection: 'row', borderWidth: 1, borderRadius: 16, padding: 4, gap: 4 },
   option: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 36,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',

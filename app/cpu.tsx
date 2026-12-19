@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   levels: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   level: {
     width: '18%',
-    minHeight: 42,
+    minHeight: 38,
     borderWidth: 1,
     borderRadius: 12,
     alignItems: 'center',
